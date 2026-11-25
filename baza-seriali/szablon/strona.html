@@ -98,18 +98,112 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .opt{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
 .opt .hd{display:flex;align-items:center;gap:8px;font-weight:650}
 .opt .hd a{margin-left:auto;font-weight:500;font-size:13px;color:var(--accent)}
-.watch-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
-.watch-controls select,.watch-controls input{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
-.watch-controls input[hidden]{display:none}
-.cost-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
-.cost-result{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line);border-radius:12px}
-.cost-result.best{border:2px solid var(--accent)}
-.cost-result .price{font-size:20px;font-weight:700}
-.cost-result .meta{font-size:12.5px}
-.cost-result .best-tag{color:var(--accent);font-size:11px;font-weight:700;text-transform:uppercase}
-.cost-result a{font-size:13px;color:var(--accent)}
-.cost-note{color:var(--muted);font-size:12px}
 .cost-hint{margin:0 0 6px;color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
+.ek-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding:14px 16px;border-radius:12px;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:700}
+.ek-cta small{font-weight:500;opacity:.85}
+#ekran{padding-top:18px;padding-bottom:30px}
+.ek-back{display:inline-block;color:var(--muted);text-decoration:none;font-size:14px;margin-bottom:14px}
+.ek-back:hover{color:var(--ink)}
+.ek-head{display:flex;gap:20px;align-items:flex-end;margin-bottom:22px}
+.ek-poster{width:96px;flex:none;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+.ek-poster .poster{font-size:20px}
+.ek-head h1{font-size:34px;line-height:1.1;margin:8px 0 6px;letter-spacing:-.02em}
+.ek-head .meta{font-size:14px;margin:0}
+.ek-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ek-chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px}
+.ek-link{background:none;border:0;padding:0;margin-top:6px;color:var(--accent);font:inherit;font-size:13.5px;cursor:pointer}
+.ek-grid{display:grid;grid-template-columns:280px 1fr;gap:20px;align-items:start}
+.ek-side{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.ek-side-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.ek-side-hd h2{font-size:18px;margin:0}
+.ek-side-hd .ek-link{margin:2px 0 0;font-size:12.5px}
+.ek-side h4{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:18px 0 8px}
+.ek-profs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ek-prof{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 9px;cursor:pointer;color:var(--ink);font:inherit}
+.ek-prof b{display:block;font-size:13.5px}
+.ek-prof small{color:var(--muted);font-size:11.5px}
+.ek-prof[aria-pressed="true"]{border:2px solid var(--accent);padding:7px 8px}
+.ek-row{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13.5px}
+.ek-step{display:flex;align-items:center;gap:10px}
+.ek-step button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:16px;cursor:pointer}
+.ek-note{color:var(--muted);font-size:12px;margin:6px 0 0}
+.ek-field{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin-bottom:6px;font-size:13px}
+.ek-field input{font:inherit;border:0;background:none;color:var(--ink);text-align:right;max-width:140px}
+.ek-nowrap{white-space:nowrap}
+.ek-field input[type=number]{width:56px;border-bottom:1px solid var(--line)}
+.ek-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ek-chips .chip{font:inherit;font-size:13px;color:var(--ink)}
+.ek-chips .chip[aria-pressed="true"]{color:var(--bg)}
+.ek-seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.ek-seg button{flex:1;border:0;background:var(--panel);color:var(--ink);padding:8px 4px;font:inherit;font-size:13px;cursor:pointer}
+.ek-seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600}
+.ek-chk{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:5px 0;cursor:pointer}
+.ek-main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.ek-hero{background:#18181c;color:#f2f2f4;border:1px solid var(--line);border-radius:18px;padding:22px 24px}
+.ek-hero h2{margin:10px 0 6px;font-size:22px}
+.ek-hero p{margin:6px 0;color:#c9c9d0;font-size:14px}
+.ek-hero .ek-tags{font-size:12.5px;color:#b5b5bd}
+.ek-tag{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.ek-tag.ghost{background:none;border:1px solid #55555e;color:#e5e5ea;font-weight:500}
+.ek-mobile{display:none;cursor:pointer;font:inherit;font-size:12px}
+.ek-tag.small{font-size:11px;padding:2px 8px;display:inline-block;margin-top:6px}
+.ek-hero-body{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-top:14px}
+.ek-big{font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1;color:#fff}
+.ek-hero-plan{font-size:18px;font-weight:700;margin-top:10px;color:#fff}
+.ek-hero-ft{display:flex;flex-wrap:wrap;gap:6px 22px;border-top:1px solid #34343b;margin-top:16px;padding-top:12px;font-size:12.5px;color:#b5b5bd}
+.ek-hero-ft b{color:#fff}
+.ek-hero-ft a{color:#e5e5ea}
+.ek-off-c .meta a{color:var(--muted)}
+.ek-btn{display:inline-block;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700;font-size:14px;padding:10px 16px;border-radius:10px;white-space:nowrap}
+.ek-btn.light{background:#fff;color:#111}
+.ek-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
+.ek-card-hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ek-card h2,.ek-list-hd h2{font-size:19px;margin:0}
+.ek-break{background:var(--chip);border-radius:10px;padding:9px 12px;font-size:13.5px;margin:12px 0}
+.ek-cykle{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.ek-cykl{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.ek-cykl.last{border-color:var(--accent)}
+.ek-cykl.more{justify-content:center;color:var(--muted);font-size:13px}
+.ek-cykl-hd{display:flex;justify-content:space-between;font-size:14px}
+.ek-cykl small{color:var(--muted);font-size:12px}
+.ek-cykl small.ek-warn{color:var(--accent);font-weight:600}
+.ek-dots{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.ek-dots i{width:10px;height:10px;border-radius:3px;background:var(--accent)}
+.ek-dots em{font-style:normal;font-size:11.5px;color:var(--muted);margin-left:4px}
+.ek-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.ek-stats small{display:block;color:var(--muted);font-size:12px}
+.ek-stats b{font-size:16px}
+.ek-list-hd{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.ek-list-hd select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.ek-legend{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-top:-8px}
+.ek-pills{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.ek-pill{font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 8px}
+.ek-pill.ok{background:rgba(31,122,77,.13);color:var(--ok)}
+.ek-pill.no{background:var(--chip);color:var(--muted);text-decoration:line-through}
+.ek-pill.unk{border:1px dashed var(--warn);color:var(--warn)}
+.ek-off{display:grid;grid-template-columns:200px 1fr 190px;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow);font-size:13.5px}
+.ek-off.best{border:2px solid var(--accent);padding:15px 17px}
+.ek-off-a{display:flex;gap:10px;align-items:flex-start}
+.ek-av{width:34px;height:34px;border-radius:9px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.ek-off-c{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.ek-price{font-size:24px;font-weight:800}
+.ek-why{color:var(--warn);font-weight:600;margin-top:4px}
+.ek-nie summary{cursor:pointer;font-weight:700}
+.ek-nie .ek-off{margin-top:10px;box-shadow:none}
+.ek-nocena{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:13.5px}
+.ek-nocena a{margin-left:auto;color:var(--accent);font-size:13px}
+@media (max-width:860px){
+  .ek-grid{grid-template-columns:1fr}
+  .ek-side{position:static;max-height:none;order:2}
+  .ek-main{order:1}
+  .ek-mobile{display:inline-block}
+  .ek-off{grid-template-columns:1fr}
+  .ek-off-c{text-align:left;align-items:flex-start}
+  .ek-stats{grid-template-columns:1fr 1fr}
+  .ek-head h1{font-size:26px}
+  .ek-big{font-size:42px}
+}
 .kv{display:grid;grid-template-columns:120px 1fr;gap:4px 10px;font-size:13.5px;margin-top:8px}
 .kv b{color:var(--muted);font-weight:500}
 .pl{font-weight:700}
@@ -172,7 +266,7 @@ footer p{margin:4px 0}
       <span class="chip" role="button" tabindex="0" aria-pressed="false" data-f="leaving">Wkrótce znika</span>
       <span class="count" id="count"></span>
     </div>
-    <p class="cost-hint">Kliknij kartę serialu, aby zobaczyć dostępność i szacowany koszt obejrzenia dla dostępnych planów Netflix, Max i Disney+.</p>
+    <p class="cost-hint">Kliknij serial, a potem „Zaplanuj oglądanie”, aby zobaczyć plan oglądania i koszt na każdej platformie.</p>
   </div>
 </section>
 <main class="wrap">
@@ -183,6 +277,8 @@ footer p{margin:4px 0}
   <div id="view-nowosci" class="list" hidden></div>
   <div id="view-zapowiedzi" class="list" hidden></div>
 </main>
+
+<section id="ekran" class="wrap" hidden></section>
 
 <dialog id="dlg"></dialog>
 
@@ -333,6 +429,7 @@ const before_loading =
 before_loading.style.display = "block";
 let c = 0;
 function getInformation() {
+    if (!document.getElementById("ekran").hidden) return;
     setTimeout(() => {
         for (let i = 0; i < 10; i++) {
             dalej()
@@ -375,100 +472,340 @@ function otworz(id){
     <div class="facts">${facts.map(f => `<span>${esc(f)}</span>`).join("")}</div>
     ${s.o ? `<p class="ov">${esc(s.o)}</p>` : ""}
     ${ludzie.length ? `<p class="meta">${esc(ludzie.join(" · "))}</p>` : ""}
-    ${sekcjaKosztu(s)}
+    <a class="ek-cta" href="#serial/${encodeURIComponent(s.id)}">Zaplanuj oglądanie i sprawdź koszt →<small>plan, cykle rozliczeniowe, najtańsza platforma</small></a>
     <div class="sec"><h3>${esc(WKRAJU[D.meta.kraj] || "Kraj: " + kraj(D.meta.kraj.toUpperCase()))}</h3>${opcje || '<div class="meta">Obecnie niedostępny w wybranych serwisach.</div>'}</div>
     ${zap ? `<div class="sec"><h3>Zapowiedzi</h3>${zap}</div>` : ""}
     ${swiat}
     <div class="sec meta">${[s.imdb ? `<a href="https://www.imdb.com/title/${esc(s.imdb)}/" target="_blank" rel="noopener">IMDb ↗</a>` : "", s.tmdb ? `<a href="https://www.themoviedb.org/${esc(s.tmdb)}" target="_blank" rel="noopener">TMDB ↗</a>` : ""].filter(Boolean).join(" · ")}</div>
     </div></div>`;
   $("#dlg").querySelector(".close").onclick = () => $("#dlg").close();
-  const profil = $("#profil-ogladania");
-  if (profil) profil.onchange = () => {
-    $("#odcinkow-tygodniowo").hidden = profil.value !== "custom";
-    przeliczKoszt(s);
-  };
-  const odcinkiTygodniowo = $("#odcinkow-tygodniowo");
-  if (odcinkiTygodniowo) odcinkiTygodniowo.oninput = () => przeliczKoszt(s);
-  przeliczKoszt(s);
   $("#dlg").showModal();
   $("#dlg").scrollTop = 0;
 }
 
-function platformaCenowa(serviceId){
-  const name = svName(serviceId).toLowerCase();
-  if (name.includes("netflix")) return "Netflix";
-  if (name.includes("hbo max") || name === "max") return "Max";
-  if (name.includes("disney")) return "Disney+";
-  return null;
+// ---- ekran oglądania (#serial/<id>) ----
+// Plan oglądania nakładany na cykle rozliczeniowe (Requirements.md: BR-026–BR-046, BR-076–BR-081).
+const PLAN_SV = {netflix:"Netflix", hbo:"Max", disney:"Disney+", prime:"Prime Video", skyshowtime:"SkyShowtime", apple:"Apple TV"};   // serwis → nazwa platformy w plany.json
+const QR = {sd:1, hd:2, qhd:2, uhd:3};                               // jakość serialu na platformie
+const QP = {"SD":1, "HD":1, "Full HD":2, "4K":3};                    // maks. jakość planu
+const QL = {1:"HD", 2:"Full HD", 3:"4K"};
+const PROFILE = {
+  binging: {nazwa:"Binging", jedn:"dziennie"},
+  daily:   {nazwa:"Codziennie", jedn:"dziennie"},
+  weekend: {nazwa:"Weekendowy", jedn:"w weekend"},
+  weekly:  {nazwa:"Co tydzień", jedn:"tygodniowo"},
+};
+const DOMYSLNE = {profil:"binging", sesja:{binging:4, daily:1, weekend:4, weekly:1},
+                  jakosc:0, audio:false, napisy:false, bezReklam:false, mam:[], sort:"total"};
+const kopia = o => JSON.parse(JSON.stringify(o));
+function wczytajP(){
+  try {
+    const p = JSON.parse(localStorage.getItem("cenflix-ogladanie") || "null");
+    if (p) return {...kopia(DOMYSLNE), ...p, sesja:{...DOMYSLNE.sesja, ...(p.sesja || {})}};
+  } catch(e) {}
+  return kopia(DOMYSLNE);
 }
-function sekcjaKosztu(s){
-  return `<div class="sec"><h3>Szacowany koszt obejrzenia</h3>
-    <div class="watch-controls">
-      <label for="profil-ogladania">Tempo:</label>
-      <select id="profil-ogladania">
-        <option value="binging">Binging — 4 odcinki dziennie</option>
-        <option value="daily">1 odcinek dziennie</option>
-        <option value="weekly">1 odcinek tygodniowo</option>
-        <option value="custom">Własne tempo</option>
-      </select>
-      <input id="odcinkow-tygodniowo" type="number" min="1" max="70" value="2" aria-label="Odcinki tygodniowo" hidden>
-    </div>
-    <div id="koszt-status" class="meta" aria-live="polite"></div>
-    <div id="koszt-wyniki" class="cost-results"></div>
-    <p class="cost-note">Ceny przepisano z Plany_Streamingowe.xlsx. Arkusz nie zawiera daty weryfikacji; wynik jest szacunkowy. Obejmuje tylko platformy z cenami w tym zestawieniu.</p>
-  </div>`;
+let P = wczytajP();
+const zapiszP = () => { try { localStorage.setItem("cenflix-ogladanie", JSON.stringify(P)); } catch(e) {} };
+const filtryDomyslne = () => !P.jakosc && !P.audio && !P.napisy && !P.bezReklam;
+
+// daty liczone w południe czasu lokalnego, żeby zmiana czasu nie przesuwała dni
+const DZIEN = 864e5;
+const dzis = () => { const d = new Date(); d.setHours(12,0,0,0); return d; };
+const plusDni = (d, n) => { const x = new Date(d.getTime() + n*DZIEN); x.setHours(12,0,0,0); return x; };
+function plusMies(d, n){
+  const r = d.getFullYear(), m = d.getMonth() + n;
+  const ost = new Date(r, m + 1, 0).getDate();
+  return new Date(r, m, Math.min(d.getDate(), ost), 12);
 }
-function przeliczKoszt(s){
-  const status = $("#koszt-status"), results = $("#koszt-wyniki");
-  if (!status || !results) return;
-  const profile = $("#profil-ogladania").value;
-  const count = Number($("#odcinkow-tygodniowo").value);
-  if (!s.ep) {
-    status.textContent = "Brak liczby odcinków — nie można oszacować kosztu.";
-    results.innerHTML = "";
-    return;
+const fd = d => d.toLocaleDateString("pl-PL", {day:"2-digit", month:"2-digit", year:"numeric"});
+const fdk = d => d.toLocaleDateString("pl-PL", {day:"2-digit", month:"2-digit"});
+const doInput = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const zInput = v => { const [r,m,d] = v.split("-").map(Number); return r ? new Date(r, m-1, d, 12) : null; };
+const PLN = new Intl.NumberFormat("pl-PL", {style:"currency", currency:"PLN"});
+const zl = x => PLN.format(x);
+const dataPl = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? `${m[3]}.${m[2]}.${m[1]}` : null; };
+const weryf = p => dataPl(p?.verified || PLANY?.verificationDate);
+
+// stan oglądanego serialu (nie zapisywany)
+const E = {id:null, start:dzis(), od:1};
+
+// harmonogram: data każdego odcinka
+function harmonogram(n, start, profil, k){
+  k = Math.max(1, k); const out = []; let d = new Date(start);
+  if (profil === "weekly") {
+    while (out.length < n) { for (let j = 0; j < k && out.length < n; j++) out.push(d); d = plusDni(d, 7); }
+    return out;
   }
-  if (profile === "custom" && (!Number.isFinite(count) || count < 1 || count > 70)) {
-    status.textContent = "Podaj od 1 do 70 odcinków tygodniowo.";
-    results.innerHTML = "";
-    return;
+  if (profil === "weekend") {   // połowa w sobotę, reszta w niedzielę
+    let sob = 0;
+    while (out.length < n) {
+      const wd = d.getDay();
+      if (wd === 6) { sob = Math.ceil(k/2); for (let j = 0; j < sob && out.length < n; j++) out.push(d); }
+      else if (wd === 0) { for (let j = 0; j < k - sob && out.length < n; j++) out.push(d); sob = 0; }
+      d = plusDni(d, 1);
+    }
+    return out;
   }
-  const odcinkowDziennie = profile === "binging" ? 4 : profile === "daily" ? 1 :
-    profile === "weekly" ? 1 / 7 : count / 7;
-  const dni = Math.ceil(s.ep / odcinkowDziennie);
-  const miesiace = Math.max(1, Math.ceil(dni / 30));
-  const platformy = new Set(s.d.map(d => platformaCenowa(d.s)).filter(Boolean));
-  const oferty = cenyPlanow.filter(p => platformy.has(p.platform)).map(p => {
-    let billing = "monthly", cycles = miesiace, total = miesiace * p.monthly;
-    if (p.yearly) {
-      const lata = Math.max(1, Math.ceil(dni / 365));
-      const kosztRoczny = lata * p.yearly;
-      if (kosztRoczny < total) {
-        billing = "yearly";
-        cycles = lata;
-        total = kosztRoczny;
+  while (out.length < n) { for (let j = 0; j < k && out.length < n; j++) out.push(d); d = plusDni(d, 1); }
+  return out;
+}
+// cykle rozliczeniowe od dnia startu; rozpoczęty cykl jest płatny w całości (RB-004, BR-078)
+function cykle(daty, start, mies){
+  let koniec = plusMies(start, mies);
+  const out = [{od:start, do:plusDni(koniec, -1), odc:[]}];
+  daty.forEach((d, e) => {
+    while (d >= koniec) {
+      const od = koniec; koniec = plusMies(start, (out.length + 1) * mies);
+      out.push({od, do:plusDni(koniec, -1), odc:[]});
+    }
+    out[out.length - 1].odc.push(e);
+  });
+  return out;
+}
+const stanJez = (lista, extra = []) => (lista.length || extra.length) ? ((lista.includes("pol") || extra.includes("pol")) ? "tak" : "nie") : "?";
+
+function policz(s){
+  const od = Math.min(Math.max(1, E.od), s.ep || 1), n = Math.max(0, (s.ep || 0) - od + 1);
+  const daty = harmonogram(n, E.start, P.profil, P.sesja[P.profil]);
+  const pas = [], niepas = [], bezCen = [];
+  const naMiesiace = cykle(daty, E.start, 1), naLata = cykle(daty, E.start, 12);
+  for (const d of s.d.filter(d => d.ty === "subscription" || d.ty === "free")) {
+    const audio = stanJez(d.a), napisy = stanJez(d.n, d.cc);
+    const powodyJez = [];
+    if (P.audio || P.napisy) {
+      const ok = (P.audio && audio === "tak") || (P.napisy && napisy === "tak");
+      if (!ok) {
+        if (P.audio) powodyJez.push(audio === "?" ? "brak informacji o audio" : "brak polskiego audio");
+        if (P.napisy) powodyJez.push(napisy === "?" ? "brak informacji o napisach" : "brak polskich napisów");
       }
     }
-    const dostepnosc = s.d.find(d => platformaCenowa(d.s) === p.platform);
-    return {...p, billing, cycles, total, url:dostepnosc && dostepnosc.l};
-  }).sort((a,b) => a.total - b.total);
-  status.textContent = `${s.ep} odc. · ${profile === "custom" ? `${count} odc. tygodniowo` :
-    profile === "weekly" ? "1 odc. tygodniowo" : profile === "daily" ? "1 odc. dziennie" : "4 odc. dziennie"} · około ${dni} dni`;
-  if (!oferty.length) {
-    results.innerHTML = '<div class="meta">Brak cen dla platform, na których ten serial jest dostępny.</div>';
-    return;
+    const baza = {sv:d.s, d, audio, napisy, url:d.l};
+    if (P.mam.includes(d.s) || d.ty === "free") {
+      const o = {...baza, plan:d.ty === "free" ? "Za darmo" : "Twoja subskrypcja", zero:true, total:0,
+                 cykle:naMiesiace, cena:0, mies:1, jakosc:d.q ? QN[d.q] : null, jakoscOpis:""};
+      (powodyJez.length ? niepas : pas).push({...o, powody:powodyJez});
+      continue;
+    }
+    const plany = cenyPlanow.filter(p => p.platform === PLAN_SV[d.s]);
+    if (!plany.length) { bezCen.push(baza); continue; }
+    for (const p of plany) {
+      const powody = [...powodyJez];
+      const sr = QR[d.q], pr = QP[p.quality] || 1, eff = sr ? Math.min(sr, pr) : null;
+      const jakosc = eff ? QL[eff] : p.quality;
+      let jakoscOpis = !sr ? "jakość serialu na platformie nieznana"
+        : sr > pr ? `serial jest w ${QN[d.q]}, ten plan daje maks. ${p.quality}` : "";
+      if (P.jakosc) {
+        if (!sr) powody.push("brak informacji o jakości serialu");
+        else if (eff < P.jakosc) powody.push(`jakość ${jakosc} – za niska`);
+      }
+      if (P.bezReklam && p.ads) powody.push("plan z reklamami");
+      let wyb = {cykle:naMiesiace, cena:p.monthly, mies:1, total:naMiesiace.length * p.monthly};
+      let rocznyInfo = "";
+      if (p.yearly) {
+        const tr = naLata.length * p.yearly;
+        if (tr < wyb.total) { rocznyInfo = `Plan miesięczny: ${zl(wyb.total)} – roczny wychodzi taniej`; wyb = {cykle:naLata, cena:p.yearly, mies:12, total:tr}; }
+        else rocznyInfo = `Plan roczny ${zl(p.yearly)} – mniej korzystny przy Twoim tempie`;
+      }
+      const o = {...baza, plan:p.plan, p, jakosc, jakoscOpis, rocznyInfo, ...wyb, powody};
+      (powody.length ? niepas : pas).push(o);
+    }
   }
-  const pln = new Intl.NumberFormat("pl-PL", {style:"currency", currency:"PLN"});
-  results.innerHTML = oferty.map((p,i) => `<article class="cost-result ${i === 0 ? "best" : ""}">
-    ${i === 0 ? '<span class="best-tag">Najtańsza opcja</span>' : ""}
-    <strong>${esc(p.platform)} · ${esc(p.plan)}</strong>
-    <span class="meta">${esc(p.quality)} · ${p.ads ? "z reklamami" : "bez reklam"} · ${p.screens} ${p.screens === 1 ? "ekran" : "ekrany"}</span>
-    <span class="price">${pln.format(p.total)}</span>
-    <span class="meta">${p.billing === "yearly" ? `${p.cycles} ${odm(p.cycles, "cykl roczny", "cykle roczne", "cykli rocznych")}` :
-      `${p.cycles} ${odm(p.cycles, "miesiąc", "miesiące", "miesięcy")}`}</span>
-    ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">Otwórz w serwisie ↗</a>` : ""}
-  </article>`).join("");
+  const qr = o => (QP[o.jakosc] || 0);
+  const cmp = {total:(a,b) => a.total - b.total || (a.p?.monthly ?? 0) - (b.p?.monthly ?? 0),
+               mies:(a,b) => (a.p?.monthly ?? 0) - (b.p?.monthly ?? 0),
+               jakosc:(a,b) => qr(b) - qr(a) || a.total - b.total}[P.sort] || ((a,b) => a.total - b.total);
+  pas.sort(cmp); niepas.sort((a,b) => a.total - b.total);
+  const najlepsza = [...pas].sort((a,b) => a.total - b.total)[0] || null;
+  return {od, n, daty, pas, niepas, bezCen, najlepsza};
 }
+
+// ---- widok ----
+const avatar = sv => `<span class="ek-av" style="background:${esc(svColor(sv))}">${esc(svName(sv)[0])}</span>`;
+const pill = (txt, st) => `<span class="ek-pill ${st === "tak" ? "ok" : st === "nie" ? "no" : "unk"}" title="${st === "tak" ? "dostępne" : st === "nie" ? "potwierdzony brak" : "brak informacji"}">${esc(txt)}${st === "?" ? " ?" : ""}</span>`;
+const cykleTxt = (n, mies) => mies === 12 ? `${n} ${odm(n, "rok", "lata", "lat")}` : `${n} ${odm(n, "cykl", "cykle", "cykli")}`;
+const sesjaTxt = () => `${P.sesja[P.profil]} odc. ${PROFILE[P.profil].jedn}`;
+
+function boczny(s){
+  const prof = Object.entries(PROFILE).map(([k, v]) => `<button type="button" class="ek-prof" data-akcja="profil" data-v="${k}" aria-pressed="${P.profil === k}">
+    <b>${v.nazwa}</b><small>${P.sesja[k]} odc. ${v.jedn}</small></button>`).join("");
+  const q = [[0,"Dowolna"],[2,"Full HD"],[3,"4K"]].map(([v, t]) => `<button type="button" data-akcja="jakosc" data-v="${v}" aria-pressed="${P.jakosc === v}">${t}</button>`).join("");
+  const mam = D.meta.serwisy.map(sv => `<label class="ek-chk"><input type="checkbox" data-zmiana="mam" value="${esc(sv.id)}" ${P.mam.includes(sv.id) ? "checked" : ""}> ${esc(sv.nazwa)}</label>`).join("");
+  return `<div class="ek-side-hd"><h2>Jak oglądasz?</h2><button type="button" class="ek-link" data-akcja="reset">Przywróć domyślne</button></div>
+    <h4>Profil oglądania</h4><div class="ek-profs">${prof}</div>
+    <div class="ek-row"><span>Odcinków na sesję</span><div class="ek-step">
+      <button type="button" data-akcja="sesja" data-v="-1" aria-label="Mniej">−</button><b>${P.sesja[P.profil]}</b>
+      <button type="button" data-akcja="sesja" data-v="1" aria-label="Więcej">+</button></div></div>
+    ${s.rt ? `<p class="ek-note">ok. ${Math.round(P.sesja[P.profil] * s.rt[0] / 6) / 10} h na sesję</p>` : ""}
+    <h4>Zakres i start</h4>
+    <label class="ek-field"><span>Od odcinka</span><span class="ek-nowrap"><input type="number" min="1" max="${s.ep || 1}" value="${E.od}" data-zmiana="od"> z ${s.ep || "?"}</span></label>
+    <label class="ek-field"><span>Start oglądania</span><input type="date" value="${doInput(E.start)}" data-zmiana="start"></label>
+    <h4>Wersja językowa</h4><p class="ek-note">Zaznacz akceptowane – wystarczy jedna</p>
+    <div class="ek-chips"><button type="button" class="chip" data-akcja="jez" data-v="audio" aria-pressed="${P.audio}">Polskie audio</button>
+      <button type="button" class="chip" data-akcja="jez" data-v="napisy" aria-pressed="${P.napisy}">Polskie napisy</button></div>
+    <p class="ek-note">Polskie audio to dubbing albo lektor – źródła danych tego nie rozróżniają.</p>
+    <h4>Minimalna jakość</h4><div class="ek-seg">${q}</div>
+    <label class="ek-chk"><input type="checkbox" data-zmiana="bezReklam" ${P.bezReklam ? "checked" : ""}> Tylko bez reklam</label>
+    <h4>Platformy, które już opłacam</h4>${mam}
+    <p class="ek-note">Ustawienia zapamiętujemy w tej przeglądarce. Konto nie jest potrzebne.</p>`;
+}
+
+function hero(s, w){
+  const b = w.najlepsza;
+  const zakres = w.od > 1 ? `Od odcinka ${w.od} do końca obejrzysz za ok.` : "Cały serial obejrzysz za ok.";
+  if (!s.d.some(d => d.ty === "subscription" || d.ty === "free"))
+    return `<div class="ek-hero"><h2>Ten serial nie jest teraz dostępny w abonamencie</h2><p>Nie ma go w żadnym z serwisów: ${esc(D.meta.serwisy.map(x => x.nazwa).join(", "))}.</p></div>`;
+  if (!b) {
+    const powody = [...new Set(w.niepas.flatMap(o => o.powody))].slice(0, 3);
+    return `<div class="ek-hero"><span class="ek-tag">Brak pasujących ofert</span>
+      <h2>Żadna oferta nie spełnia Twoich wymagań</h2>
+      ${powody.length ? `<p>Najczęstsze powody: ${esc(powody.join(", "))}. Spróbuj poluzować te wymagania.</p>` : ""}
+      ${w.bezCen.length ? `<p>Serial jest też na: ${esc(w.bezCen.map(x => svName(x.sv)).join(", "))} – dla tych platform nie mamy jeszcze cen.</p>` : ""}</div>`;
+  }
+  const ost = w.daty[w.daty.length - 1], dni = Math.round((ost - w.daty[0]) / DZIEN) + 1;
+  const koniecCyklu = b.cykle[b.cykle.length - 1].do;
+  return `<div class="ek-hero">
+    <div class="ek-tags"><span class="ek-tag">${b.zero ? "Bez dodatkowych kosztów" : "Najtaniej dla Ciebie"}</span>
+      ${filtryDomyslne() && !P.mam.length ? '<span class="ek-tag ghost">Wynik domyślny · bez filtrów</span>' : ""}
+      <span>${esc(PROFILE[P.profil].nazwa)} · ${esc(sesjaTxt())}</span>
+      <button type="button" class="ek-tag ghost ek-mobile" data-akcja="ustawienia">Zmień ustawienia ↓</button></div>
+    <div class="ek-hero-body"><div>
+      <p>${zakres}</p><div class="ek-big">${zl(b.total)}</div>
+      <div class="ek-hero-plan">${esc(svName(b.sv))} · ${esc(b.plan)}</div>
+      <p>${b.zero ? "Masz już tę platformę albo serial jest za darmo" : `${cykleTxt(b.cykle.length, b.mies)} × ${zl(b.cena)}`} · ${dni} ${odm(dni, "dzień", "dni", "dni")} oglądania · koniec ${fd(ost)}</p>
+    </div>${b.url ? `<a class="ek-btn light" href="${esc(b.url)}" target="_blank" rel="noopener">Przejdź do ${esc(svName(b.sv))} ↗</a>` : ""}</div>
+    <div class="ek-hero-ft">${b.zero ? "" : `<span>Zrezygnuj z subskrypcji przed <b>${fd(plusDni(koniecCyklu, 1))}</b></span>`}
+      <span>Szacunek na podstawie Twojego tempa – ostateczne warunki określa platforma.</span>
+      ${b.zero ? "" : `<span>Cena ${weryf(b.p) ? "zweryfikowana " + weryf(b.p) : "bez daty weryfikacji"}${b.p?.sourceUrl ? ` · <a href="${esc(b.p.sourceUrl)}" target="_blank" rel="noopener">źródło</a>` : ""}</span>`}</div>
+  </div>`;
+}
+
+function plan(s, w){
+  const b = w.najlepsza; if (!b || !w.n) return "";
+  const ost = w.daty[w.daty.length - 1], dni = Math.round((ost - w.daty[0]) / DZIEN) + 1;
+  const MAX = 12, lista = b.cykle.slice(0, MAX);
+  const karta = (c, i) => {
+    const ostatni = i === b.cykle.length - 1;
+    const kropki = c.odc.slice(0, 48).map(() => "<i></i>").join("") + (c.odc.length > 48 ? `<em>+${c.odc.length - 48}</em>` : "");
+    return `<div class="ek-cykl${ostatni ? " last" : ""}"><div class="ek-cykl-hd"><b>${b.mies === 12 ? "Rok" : "Cykl"} ${i + 1}</b><b>${zl(b.cena)}</b></div>
+      <small>${fdk(c.od)} – ${fd(c.do)}</small><div class="ek-dots">${kropki}</div>
+      <small>${c.odc.length ? `${c.odc.length} odc. (${c.odc.length > 1 ? `${w.od + c.odc[0]}–${w.od + c.odc[c.odc.length - 1]}` : w.od + c.odc[0]})` : "bez odcinków"}</small>
+      ${ostatni && !b.zero ? `<small class="ek-warn">Koniec oglądania ${fdk(ost)} · zrezygnuj przed ${fd(plusDni(c.do, 1))}</small>` : ""}</div>`;
+  };
+  const rozbicie = [`${w.n} odc.${s.rt ? ` × ${s.rt[0]} min` : ""}`, sesjaTxt(), `${dni} ${odm(dni, "dzień", "dni", "dni")} oglądania`,
+    b.zero ? "0 zł" : `${cykleTxt(b.cykle.length, b.mies)} × ${zl(b.cena)} = ${zl(b.total)}`].join(" → ");
+  return `<div class="ek-card"><div class="ek-card-hd"><h2>Plan oglądania</h2>
+      <span class="meta">dla: ${esc(svName(b.sv))} · ${esc(b.plan)} · ${b.mies === 12 ? "cykl roczny" : "cykl miesięczny"} od dnia wykupienia</span></div>
+    <div class="ek-break">${esc(rozbicie)}</div>
+    <div class="ek-cykle">${lista.map(karta).join("")}${b.cykle.length > MAX ? `<div class="ek-cykl more">… i jeszcze ${b.cykle.length - MAX} ${odm(b.cykle.length - MAX, "cykl", "cykle", "cykli")}</div>` : ""}</div>
+    <div class="ek-stats"><div><small>Pierwszy odcinek</small><b>${fd(w.daty[0])}</b></div><div><small>Ostatni odcinek</small><b>${fd(ost)}</b></div>
+      <div><small>Płatne cykle</small><b>${b.zero ? "0" : cykleTxt(b.cykle.length, b.mies)}</b></div><div><small>Cena finalna</small><b>${zl(b.total)}</b></div></div>
+    <p class="ek-note">Odcinki numerowane od początku serialu. Dla seriali w emisji nie znamy jeszcze dat premier kolejnych odcinków.</p></div>`;
+}
+
+function oferta(o, i){
+  const naj = i === 0 && P.sort === "total";
+  return `<article class="ek-off${naj ? " best" : ""}">
+    <div class="ek-off-a">${avatar(o.sv)}<div><b>${esc(svName(o.sv))}</b><div class="meta">${esc(o.plan)}</div>
+      ${naj ? '<span class="ek-tag small">Najkorzystniejsza dla Ciebie</span>' : ""}</div></div>
+    <div class="ek-off-b"><div>Jakość: <b>${esc(o.jakosc || "brak informacji")}</b>${o.jakoscOpis ? ` <span class="meta">– ${esc(o.jakoscOpis)}</span>` : ""}</div>
+      <div class="ek-pills">${pill("PL audio", o.audio)}${pill("PL napisy", o.napisy)}</div>
+      ${o.p ? `<div class="meta">${o.p.ads ? "Z reklamami" : "Bez reklam"} · ${o.p.screens} ${odm(o.p.screens, "ekran", "ekrany", "ekranów")} · ${zl(o.p.monthly)} / mies.</div>` : ""}
+      ${o.rocznyInfo ? `<div class="meta">${esc(o.rocznyInfo)}</div>` : ""}
+      ${o.p?.note ? `<div class="meta">${esc(o.p.note)}</div>` : ""}
+      ${o.powody && o.powody.length ? `<div class="ek-why">Nie spełnia: ${esc(o.powody.join(", "))}</div>` : ""}</div>
+    <div class="ek-off-c"><div class="ek-price">${zl(o.total)}</div>
+      <div class="meta">${o.zero ? "bez dodatkowych opłat" : `${cykleTxt(o.cykle.length, o.mies)} × ${zl(o.cena)}`}</div>
+      ${o.url ? `<a class="ek-btn" href="${esc(o.url)}" target="_blank" rel="noopener">Przejdź do platformy ↗</a>` : ""}
+      ${o.p ? `<div class="meta">${weryf(o.p) ? "Zweryfikowano " + weryf(o.p) : "Bez daty weryfikacji"}${o.p.sourceUrl ? ` · <a href="${esc(o.p.sourceUrl)}" target="_blank" rel="noopener">źródło</a>` : ""}</div>` : ""}</div>
+  </article>`;
+}
+
+function glowny(s){
+  const w = policz(s);
+  const sort = [["total","Całkowity koszt ↑"],["mies","Cena miesięczna ↑"],["jakosc","Jakość ↓"]]
+    .map(([v, t]) => `<option value="${v}" ${P.sort === v ? "selected" : ""}>${t}</option>`).join("");
+  const nie = w.niepas.length + w.bezCen.length;
+  return hero(s, w) + plan(s, w) + (w.pas.length || nie ? `
+    <div class="ek-list-hd"><h2>Pasujące oferty (${w.pas.length})</h2><label class="meta">Sortuj <select data-zmiana="sort">${sort}</select></label></div>
+    <div class="ek-legend">${pill("PL audio", "tak")} dostępne ${pill("PL audio", "nie")} potwierdzony brak ${pill("PL audio", "?")} brak informacji</div>
+    ${w.pas.map(oferta).join("") || '<div class="ek-card meta">Brak ofert spełniających wymagania.</div>'}
+    ${nie ? `<details class="ek-card ek-nie"><summary>Niepasujące oferty (${nie})</summary>
+      ${w.niepas.map((o, i) => oferta(o, i + 999)).join("")}
+      ${w.bezCen.map(o => `<div class="ek-nocena">${avatar(o.sv)}<b>${esc(svName(o.sv))}</b><span class="meta">serial jest dostępny, ale nie mamy jeszcze cen tej platformy</span>
+        ${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">Otwórz w serwisie ↗</a>` : ""}</div>`).join("")}</details>` : ""}` : "");
+}
+
+function ekran(s){
+  if (E.id !== s.id) { E.id = s.id; E.start = dzis(); E.od = 1; }
+  const godz = s.rt && s.ep ? Math.round(s.ep * s.rt[0] / 60) : null;
+  const ileSv = new Set(s.d.filter(d => d.ty === "subscription" || d.ty === "free").map(d => d.s)).size;
+  const sub = [s.te || s.to, s.se ? `${s.se} ${odm(s.se, "sezon", "sezony", "sezonów")}` : "", s.ep ? `${s.ep} ${odm(s.ep, "odcinek", "odcinki", "odcinków")}` : "",
+    s.rt ? `ok. ${s.rt[0]} min` : "", godz ? `łącznie ok. ${godz} h` : "", `dostępny na ${ileSv} ${odm(ileSv, "platformie", "platformach", "platformach")}`].filter(Boolean);
+  $("#ekran").innerHTML = `<a class="ek-back" href="#">← Wróć do katalogu</a>
+    <div class="ek-head"><div class="ek-poster">${poster(s)}</div></div>
+      <div><div class="ek-tags">${s.g.slice(0, 3).map(g => `<span class="ek-chip">${esc(g)}</span>`).join("")}${lata(s) ? `<span class="ek-chip">${esc(lata(s))}</span>` : ""}</div>
+      <h1>${esc(s.t)}</h1><p class="meta">${esc(sub.join(" · "))}</p>
+      <button type="button" class="ek-link" data-akcja="info">Opis, obsada i dostępność →</button></div></div>
+    <div class="ek-grid"><aside class="ek-side" id="ek-side">${boczny(s)}</aside><div class="ek-main" id="ek-main">${glowny(s)}</div></div>`;
+}
+function odswiez(caly){
+  const s = byId[E.id]; if (!s) return;
+  if (caly) $("#ek-side").innerHTML = boczny(s);
+  $("#ek-main").innerHTML = glowny(s);
+}
+$("#ekran").addEventListener("click", e => {
+  const b = e.target.closest("[data-akcja]"); if (!b) return;
+  const v = b.dataset.v;
+  switch (b.dataset.akcja) {
+    case "profil": P.profil = v; break;
+    case "sesja": P.sesja[P.profil] = Math.min(30, Math.max(1, P.sesja[P.profil] + Number(v))); break;
+    case "jez": P[v] = !P[v]; break;
+    case "jakosc": P.jakosc = Number(v); break;
+    case "reset": P = kopia(DOMYSLNE); E.start = dzis(); E.od = 1; break;
+    case "info": otworz(E.id); return;
+    case "ustawienia": $("#ek-side").scrollIntoView({behavior:"smooth"}); return;
+  }
+  zapiszP(); odswiez(true);
+});
+$("#ekran").addEventListener("change", e => {
+  const el = e.target.closest("[data-zmiana]"); if (!el) return;
+  const s = byId[E.id];
+  switch (el.dataset.zmiana) {
+    case "od": E.od = Math.min(Math.max(1, Math.round(Number(el.value) || 1)), s.ep || 1); el.value = E.od; break;
+    case "start": E.start = zInput(el.value) || dzis(); break;
+    case "bezReklam": P.bezReklam = el.checked; break;
+    case "mam": P.mam = el.checked ? [...new Set([...P.mam, el.value])] : P.mam.filter(x => x !== el.value); break;
+    case "sort": P.sort = el.value; break;
+  }
+  zapiszP(); odswiez(false);
+});
+
+// ---- przełączanie katalog ↔ ekran ----
+const TYTUL = document.title;
+let zakladka = "katalog", przewiniecie = 0;
+function trasa(){
+  const m = location.hash.match(/^#serial\/(.+)$/);
+  const s = m ? byId[decodeURIComponent(m[1])] : null;
+  const wEkranie = !$("#ekran").hidden;
+  if (s && !wEkranie) przewiniecie = window.scrollY;
+  $("#ekran").hidden = !s;
+  $("main").hidden = !!s; $(".tabs").hidden = !!s;
+  $("#filters").hidden = !!s || zakladka !== "katalog";
+  if (s) {
+    if ($("#dlg").open) $("#dlg").close();
+    ekran(s); window.scrollTo(0, 0);
+    document.title = `${s.t} – plan oglądania`;
+  } else {
+    document.title = TYTUL;
+    if (wEkranie) window.scrollTo(0, przewiniecie);
+  }
+}
+window.addEventListener("hashchange", trasa);
+$("#dlg").addEventListener("click", e => {   // ten sam serial już otwarty na ekranie → tylko zamknij okno
+  const a = e.target.closest(".ek-cta");
+  if (a && a.getAttribute("href") === location.hash) { e.preventDefault(); $("#dlg").close(); }
+});
 $("#dlg").addEventListener("click", e => { if (e.target === $("#dlg")) $("#dlg").close(); });
 
 
@@ -524,13 +861,14 @@ $("#n-zap").textContent = D.s.reduce((n, s) => n + s.z.length, 0) || "";
 
 document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
   document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t));
-  const tab = t.dataset.tab;
+  const tab = t.dataset.tab; zakladka = tab;
   $("#view-katalog").hidden = tab !== "katalog"; $("#filters").hidden = tab !== "katalog";
   $("#view-nowosci").hidden = tab !== "nowosci"; $("#view-zapowiedzi").hidden = tab !== "zapowiedzi";
   if (tab === "nowosci") nowosci(); if (tab === "zapowiedzi") zapowiedzi();
 });
 
 render();
+trasa();
 })();
 </script>
 <script>
