@@ -3,11 +3,27 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const express = require("express");
+const { GoogleGenAI } = require("@google/genai");
+
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const GEMINI_SOURCE_ID = "gemini";
+const FALLBACK_SOURCE_ID = "local";
+const MAX_GEMINI_CANDIDATES = 500;
+
+const GEMINI_SYSTEM_PROMPT =
+  "You are the ranking engine for Cenflix, a Polish TV-series streaming guide. " +
+  "You receive a user query and a numbered catalog of series titles. " +
+  "You return only catalog entries that match the query semantically — a user may type a Polish or English title, " +
+  "an abbreviation, a slightly misspelled or reordered title. Rank the best matches first. " +
+  "Never invent titles that are not in the numbered list.";
 
 const app = express();
 const port = Number(process.env.PORT) || 3000;
 const publicDir = path.join(__dirname, "public");
 const catalogPath = path.resolve(__dirname, "..", "..", "shows_pl.csv");
+
+const geminiApiKey = process.env.GEMINI_API_KEY ?? "";
+const geminiClient = geminiApiKey ? new GoogleGenAI({ apiKey: geminiApiKey }) : null;
 
 function parseCsv(text) {
   const rows = [];
@@ -157,6 +173,36 @@ function filteredCatalog({ query, sort, genre, platform }) {
   return results;
 }
 
+async function rankWithGemini(query, candidates) {
+  if (!geminiClient) throw new Error("GEMINI_API_KEY is not set.");
+
+  const list = candidates
+    .map((series, index) => `${index + 1}. ${series.title}`)
+    .join("\n");
+  const prompt = `User query: "${query}"\n\nCatalog:\n${list}\n\nReturn only the numbers, comma-separated, best match first.`;
+
+  const response = await geminiClient.models.generateContent({
+    model: GEMINI_MODEL,
+    contents: prompt,
+    config: {
+      systemInstruction: GEMINI_SYSTEM_PROMPT,
+      temperature: 0,
+    },
+  });
+
+  const text = (response.text || "").trim();
+  if (!text) throw new Error("Gemini returned an empty response.");
+  const picked = new Set(
+    text
+      .split(/[,\s]+/)
+      .map((token) => Number.parseInt(token, 10))
+      .filter((number) => Number.isInteger(number) && number >= 1 && number <= candidates.length)
+  );
+  if (!picked.size) throw new Error("Gemini returned no recognizable catalog numbers.");
+
+  return Array.from(picked).map((number) => candidates[number - 1]);
+}
+
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", catalogCount: catalog.length, dataSource: "shows_pl.csv" });
 });
@@ -174,7 +220,7 @@ app.get("/api/filters", (req, res) => {
   });
 });
 
-app.get("/api/series", (req, res) => {
+app.get("/api/series", async (req, res) => {
   const query = typeof req.query.q === "string" ? req.query.q.trim() : "";
   const sort = typeof req.query.sort === "string" ? req.query.sort : "popular";
   const genre = typeof req.query.genre === "string" ? req.query.genre : "";
@@ -192,8 +238,34 @@ app.get("/api/series", (req, res) => {
     return res.status(400).json({ error: "Limit must be an integer between 1 and 50." });
   }
 
+  if (query) {
+    try {
+      // Semantic search: pre-filter to a manageable candidate pool, then let
+      // Gemini rank the titles by meaning (misspellings, PL/EN titles, etc.).
+      const candidates = catalog
+        .filter((series) => !genre || series.genres.includes(genre))
+        .filter((series) => !platform || series.platforms.includes(platform))
+        .slice(0, MAX_GEMINI_CANDIDATES);
+      const ranked = await rankWithGemini(query, candidates);
+
+      return res.json({
+        items: ranked.slice(0, limit),
+        total: ranked.length,
+        searchProvider: GEMINI_SOURCE_ID,
+      });
+    } catch (error) {
+      // If Gemini is unavailable (no API key, quota, network), fall back to
+      // the classic substring search so the app keeps working offline.
+      console.error(`Gemini search failed, falling back to local search: ${error.message}`);
+    }
+  }
+
   const results = filteredCatalog({ query, sort, genre, platform });
-  res.json({ items: results.slice(0, limit), total: results.length });
+  res.json({
+    items: results.slice(0, limit),
+    total: results.length,
+    searchProvider: query ? FALLBACK_SOURCE_ID : null,
+  });
 });
 
 app.get("/api/series/:id", (req, res) => {

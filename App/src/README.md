@@ -23,3 +23,25 @@ The API currently provides:
 The source CSV has no current subscription plan prices, so the homepage does
 not invent cost estimates. Price comparison will need a separate, verified
 plan and pricing data source.
+
+## AI-powered search (Gemini)
+
+Search is powered by the Gemini API (`@google/genai` SDK). Instead of plain
+substring matching, the server sends the user query together with a numbered
+list of candidate series titles to Gemini, which returns the IDs of the most
+semantically relevant entries — so misspellings, Polish/English title mixing
+and loose phrasing still surface the right series. Results are always
+restricted to the local `shows_pl.csv` catalog (the model only picks and
+ranks existing IDs, it never invents new ones).
+
+Configuration (environment variables):
+
+- `GEMINI_API_KEY` — API key from [Google AI Studio](https://aistudio.google.com);
+  without it the app silently falls back to local substring search;
+- `GEMINI_MODEL` — optional, defaults to `gemini-2.5-flash`.
+
+Fallback behaviour: if Gemini is unavailable (missing key, quota exceeded,
+network error) the server logs the reason and serves the classic substring
+search, so the app keeps working offline. The `searchProvider` field in the
+`/api/series` response tells the frontend which engine answered
+(`"gemini"` or `"local"`).
