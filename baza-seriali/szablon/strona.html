@@ -202,6 +202,16 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .ek-av{width:34px;height:34px;border-radius:9px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
 .ek-off-c{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .ek-price{font-size:24px;font-weight:800}
+.ek-why.red{color:#c62828}
+.ek-hero.blok{border:2px solid #c62828}
+.ek-tag.red{background:#c62828;color:#fff}
+.ek-chip.live{border-color:var(--ok);color:var(--ok)}
+.ek-sez{margin:6px 0 0;font-size:12.5px}
+.ek-range{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.ek-rg{display:flex;align-items:center;gap:6px;font-size:13px}
+.ek-rg>span{width:22px;color:var(--muted)}
+.ek-rg select,.ek-rg input{font:inherit;font-size:13px;padding:6px 4px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);min-width:0;flex:1 1 0}
+.ek-btn.small{font-size:13px;padding:8px 12px;margin-top:6px;border:0;cursor:pointer}
 .ek-why{color:var(--warn);font-weight:600;margin-top:4px}
 .ek-nie summary{cursor:pointer;font-weight:700}
 .ek-nie .ek-off{margin-top:10px;box-shadow:none}
@@ -565,29 +575,109 @@ const zl = x => PLN.format(x);
 const dataPl = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? `${m[3]}.${m[2]}.${m[1]}` : null; };
 const weryf = p => dataPl(p?.verified || PLANY?.verificationDate);
 
-// stan oglądanego serialu (nie zapisywany)
-const E = {id:null, start:dzis(), od:1};
+// stan oglądanego serialu (nie zapisywany): od = indeks pierwszego odcinka, do = indeks ostatniego (null = domyślny zakres)
+const E = {id:null, start:dzis(), od:0, do:null};
 
-// harmonogram: data każdego odcinka
-function harmonogram(n, start, profil, k){
-  k = Math.max(1, k); const out = []; let d = new Date(start);
-  if (profil === "weekly") {
-    while (out.length < n) { for (let j = 0; j < k && out.length < n; j++) out.push(d); d = plusDni(d, 7); }
-    return out;
+// ---- odcinki, sezony i premiery ----
+// Każdy odcinek: s = sezon (0 = brak danych o sezonach), e = numer w sezonie,
+// pr = data premiery (Date) dla nadchodzących, "?" gdy data nieznana, null gdy już wyemitowany.
+const zIso = v => { const [r, m, d] = v.split("-").map(Number); return new Date(r, m - 1, d, 12); };
+const odcCache = {};
+function odcinki(s){
+  if (odcCache[s.id]) return odcCache[s.id];
+  const pr = {};
+  (s.pr || []).forEach(([a, b, dt]) => { pr[a + "/" + b] = dt ? zIso(dt) : "?"; });
+  const out = [];
+  if (s.sz && s.sz.some(x => x > 0)) s.sz.forEach((c, i) => { for (let e = 1; e <= c; e++) out.push({s:i + 1, e, pr:pr[(i + 1) + "/" + e] || null}); });
+  else for (let e = 1; e <= (s.ep || 0); e++) out.push({s:0, e, pr:null});
+  return odcCache[s.id] = out;
+}
+const etykieta = o => o ? (o.s ? `S${o.s} O${o.e}` : `odc. ${o.e}`) : "";
+
+// Bloki oglądania: dzień (binging, codziennie), tydzień liczony od startu, weekend.
+// blok(i) = {od, do, sloty: dzień każdego miejsca na odcinek, tyg: odcinki nie mają przypisanego dnia}
+// dla(data) = pierwszy blok, który kończy się w tym dniu lub później
+function bloki(start, profil, k){
+  k = Math.max(1, k);
+  const roz = d => Math.round((d - start) / DZIEN);
+  if (profil === "weekly") return {k,
+    blok: i => { const a = plusDni(start, 7 * i); return {od:a, do:plusDni(a, 6), sloty:Array(k).fill(a), tyg:true}; },
+    dla: d => Math.max(0, Math.ceil((roz(d) - 6) / 7))};
+  if (profil === "weekend") {
+    const nd0 = start.getDay() === 0;                          // start w niedzielę = pierwszy blok to sama niedziela
+    const sob0 = plusDni(start, (6 - start.getDay() + 7) % 7);  // pierwsza sobota od startu
+    const pol = Math.ceil(k / 2);
+    return {k,
+      blok: i => {
+        if (nd0 && i === 0) return {od:start, do:start, sloty:Array(k).fill(start)};
+        const sb = plusDni(sob0, 7 * (i - (nd0 ? 1 : 0))), nd = plusDni(sb, 1);
+        return {od:sb, do:nd, sloty:[...Array(pol).fill(sb), ...Array(k - pol).fill(nd)]};
+      },
+      dla: d => {
+        if (nd0 && roz(d) <= 0) return 0;
+        return (nd0 ? 1 : 0) + Math.max(0, Math.ceil((Math.round((d - sob0) / DZIEN) - 1) / 7));
+      }};
   }
-  if (profil === "weekend") {   // połowa w sobotę, reszta w niedzielę
-    let sob = 0;
-    while (out.length < n) {
-      const wd = d.getDay();
-      if (wd === 6) { sob = Math.ceil(k/2); for (let j = 0; j < sob && out.length < n; j++) out.push(d); }
-      else if (wd === 0) { for (let j = 0; j < k - sob && out.length < n; j++) out.push(d); sob = 0; }
-      d = plusDni(d, 1);
+  return {k, blok: i => { const a = plusDni(start, i); return {od:a, do:a, sloty:Array(k).fill(a)}; },
+          dla: d => Math.max(0, roz(d))};
+}
+
+// Harmonogram: każdy odcinek w najwcześniejszym wolnym miejscu, nie przed premierą.
+// Zatrzymuje się na odcinku bez znanej daty premiery. Zwraca [{data, blok}].
+function zaplanuj(lista, B){
+  const out = [], k = B.k; let i = 0, slot = 0, b = B.blok(0);
+  for (const o of lista) {
+    if (o.pr === "?") break;
+    for (let straz = 0; ; straz++) {
+      if (straz > 50000) return out;
+      if (slot >= k) { i++; slot = 0; b = B.blok(i); }
+      if (o.pr && o.pr > b.do) { const j = B.dla(o.pr); if (j > i) { i = j; slot = 0; b = B.blok(i); continue; } }
+      const dzien = b.sloty[slot];
+      if (!o.pr || (b.tyg ? o.pr <= b.do : o.pr <= dzien)) {
+        out.push({data:b.tyg && o.pr && o.pr > dzien ? o.pr : dzien, blok:i}); slot++; break;
+      }
+      slot++;                                    // to miejsce wypada przed premierą – przepada
     }
-    return out;
   }
-  while (out.length < n) { for (let j = 0; j < k && out.length < n; j++) out.push(d); d = plusDni(d, 1); }
   return out;
 }
+
+// Domyślny zakres (ile odcinków od „od”): wszystkie wyemitowane; potem dopełniamy bieżący blok
+// odcinkami, które mają w nim premierę; potem dokładamy tylko bloki, które da się wypełnić w całości.
+function domyslnaLiczba(lista, B){
+  const a = lista.findIndex(o => o.pr);
+  if (a < 0) return lista.length;
+  let n = a;
+  const plan0 = zaplanuj(lista.slice(0, n), B);
+  let ost = plan0.length ? plan0[plan0.length - 1].blok : -1;
+  if (ost >= 0) while (n < lista.length && lista[n].pr !== "?") {
+    const p = zaplanuj(lista.slice(0, n + 1), B);
+    if (p.length === n + 1 && p[n].blok === ost) n++; else break;
+  }
+  while (n + B.k <= lista.length) {
+    const p = zaplanuj(lista.slice(0, n + B.k), B);
+    if (p.length === n + B.k && p.slice(n).every(x => x.blok === ost + 1)) { n += B.k; ost++; } else break;
+  }
+  return Math.max(1, n);
+}
+
+// Zakres oglądania wybrany na ekranie + jego harmonogram.
+function zakres(s){
+  const lista = odcinki(s), N = lista.length;
+  const od = Math.min(Math.max(0, E.od), Math.max(0, N - 1));
+  const reszta = lista.slice(od);
+  const u = reszta.findIndex(o => o.pr === "?");
+  const maxN = u < 0 ? reszta.length : u;                  // dalej są tylko odcinki bez daty premiery
+  const B = bloki(E.start, P.profil, P.sesja[P.profil]);
+  const auto = Math.min(domyslnaLiczba(reszta, B), maxN);
+  const n = E.do == null ? auto : Math.min(Math.max(1, E.do - od + 1), maxN);
+  const plan = zaplanuj(reszta.slice(0, n), B);
+  const uzyte = new Set(plan.map(x => x.blok));
+  const puste = plan.length ? plan[plan.length - 1].blok - plan[0].blok + 1 - uzyte.size : 0;
+  return {lista, N, od, n, auto, maxN, kolejne:maxN - n, nieznane:reszta.length - maxN,
+          plan, daty:plan.map(x => x.data), puste, tyg:P.profil === "weekly" || P.profil === "weekend"};
+}
+
 // cykle rozliczeniowe od dnia startu; rozpoczęty cykl jest płatny w całości (RB-004, BR-078)
 function cykle(daty, start, mies){
   let koniec = plusMies(start, mies);
@@ -604,8 +694,8 @@ function cykle(daty, start, mies){
 const stanJez = (lista, extra = []) => (lista.length || extra.length) ? ((lista.includes("pol") || extra.includes("pol")) ? "tak" : "nie") : "?";
 
 function policz(s){
-  const od = Math.min(Math.max(1, E.od), s.ep || 1), n = Math.max(0, (s.ep || 0) - od + 1);
-  const daty = harmonogram(n, E.start, P.profil, P.sesja[P.profil]);
+  const z = zakres(s), od = z.od, n = z.n, daty = z.daty;
+  const koniec = daty.length ? daty[daty.length - 1] : null;
   const pas = [], niepas = [], bezCen = [];
   const naMiesiace = cykle(daty, E.start, 1), naLata = cykle(daty, E.start, 12);
   for (const d of s.d.filter(d => d.ty === "subscription" || d.ty === "free")) {
@@ -618,7 +708,10 @@ function policz(s){
         if (P.napisy) powodyJez.push(napisy === "?" ? "brak informacji o napisach" : "brak polskich napisów");
       }
     }
-    const baza = {sv:d.s, d, audio, napisy, url:d.l};
+    if (koniec && d.wy && new Date(d.wy * 1000) < koniec)    // znika z platformy przed końcem oglądania – blokuje
+      powodyJez.unshift(`znika z platformy ${fd(new Date(d.wy * 1000))}, przed końcem oglądania`);
+    const znika = !!(koniec && d.wy && new Date(d.wy * 1000) < koniec);
+    const baza = {sv:d.s, d, audio, napisy, url:d.l, znika};
     if (P.mam.includes(d.s) || d.ty === "free") {
       const o = {...baza, plan:d.ty === "free" ? "Za darmo" : "Twoja subskrypcja", zero:true, total:0,
                  cykle:naMiesiace, cena:0, mies:1, jakosc:d.q ? QN[d.q] : null, jakoscOpis:""};
@@ -655,7 +748,7 @@ function policz(s){
                jakosc:(a,b) => qr(b) - qr(a) || a.total - b.total}[P.sort] || ((a,b) => a.total - b.total);
   pas.sort(cmp); niepas.sort((a,b) => a.total - b.total);
   const najlepsza = [...pas].sort((a,b) => a.total - b.total)[0] || null;
-  return {od, n, daty, pas, niepas, bezCen, najlepsza};
+  return {...z, od, n, daty, pas, niepas, bezCen, najlepsza};
 }
 
 // ---- widok ----
@@ -663,6 +756,41 @@ const avatar = sv => `<span class="ek-av" style="background:${esc(svColor(sv))}"
 const pill = (txt, st) => `<span class="ek-pill ${st === "tak" ? "ok" : st === "nie" ? "no" : "unk"}" title="${st === "tak" ? "dostępne" : st === "nie" ? "potwierdzony brak" : "brak informacji"}">${esc(txt)}${st === "?" ? " ?" : ""}</span>`;
 const cykleTxt = (n, mies) => mies === 12 ? `${n} ${odm(n, "rok", "lata", "lat")}` : `${n} ${odm(n, "cykl", "cykle", "cykli")}`;
 const sesjaTxt = () => `${P.sesja[P.profil]} odc. ${PROFILE[P.profil].jedn}`;
+
+// wybór odcinka: sezon + odcinek (albo sam numer, gdy brak danych o sezonach)
+function wyborOdc(rodzaj, idx, z){
+  const L = z.lista, o = L[idx]; if (!o) return "";
+  const granica = z.od + z.maxN - 1;          // dalej tylko odcinki bez daty premiery
+  if (!o.s) return `<input type="number" min="1" max="${L.length}" value="${idx + 1}" data-zmiana="${rodzaj}-nr" aria-label="${rodzaj === "od" ? "Od" : "Do"} odcinka">`;
+  const sezony = [...new Set(L.map(x => x.s))].map(sz => {
+    const idx = L.map((x, i) => [x, i]).filter(([x]) => x.s === sz).map(([, i]) => i);
+    const brak = idx.every(i => L[i].pr === "?" || (rodzaj === "do" && (i < z.od || i > granica)));
+    const opis = brak && idx.every(i => L[i].pr === "?") ? " · bez dat" : "";
+    return `<option value="${sz}" ${sz === o.s ? "selected" : ""} ${brak ? "disabled" : ""}>S${sz} · ${idx.length} odc.${opis}</option>`;
+  }).join("");
+  const odc = L.map((x, i) => [x, i]).filter(([x]) => x.s === o.s).map(([x, i]) => {
+    const brak = x.pr === "?" || (rodzaj === "do" && (i < z.od || i > granica));
+    const opis = x.pr === "?" ? " · bez daty" : x.pr ? ` · ${fdk(x.pr)}` : "";
+    return `<option value="${i}" ${i === idx ? "selected" : ""} ${brak ? "disabled" : ""}>O${x.e}${opis}</option>`;
+  }).join("");
+  return `<select data-zmiana="${rodzaj}-s" aria-label="Sezon">${sezony}</select><select data-zmiana="${rodzaj}-e" aria-label="Odcinek">${odc}</select>`;
+}
+function panelZakresu(s){
+  const z = zakres(s); if (!z.N) return '<p class="ek-note">Brak danych o odcinkach tego serialu.</p>';
+  const ost = z.od + Math.max(z.n, 1) - 1, sez = z.lista[z.od].s;
+  const godz = s.rt ? Math.round(z.n * s.rt[0] / 60) : null;
+  const skroty = [`<button type="button" class="chip" data-akcja="caly">Cały serial</button>`]
+    .concat(sez ? [`<button type="button" class="chip" data-akcja="sezon">Tylko sezon ${sez}</button>`,
+                   `<button type="button" class="chip" data-akcja="do-konca-sezonu">Do końca sezonu ${sez}</button>`] : []).join("");
+  return `<div class="ek-range"><div class="ek-rg"><span>Od</span>${wyborOdc("od", z.od, z)}</div>
+      <div class="ek-rg"><span>Do</span>${wyborOdc("do", ost, z)}</div></div>
+    <div class="ek-chips">${skroty}</div>
+    <p class="ek-note">Oglądasz <b>${z.n}</b> z ${z.N} odcinków (${esc(etykieta(z.lista[z.od]))} – ${esc(etykieta(z.lista[ost]))})${godz ? `, łącznie ok. ${godz} h` : ""}.</p>
+    ${E.do == null && z.kolejne > 0 ? `<p class="ek-note">Domyślnie plan kończy się tam, gdzie dalej trzeba by czekać na premiery.</p>
+      <button type="button" class="ek-btn small" data-akcja="kolejne">Zaplanuj kolejne odcinki (${z.kolejne})</button>` : ""}
+    ${E.do != null && z.n !== z.auto ? `<button type="button" class="ek-link" data-akcja="domyslny">Przywróć domyślny zakres</button>` : ""}
+    ${z.nieznane > 0 ? `<p class="ek-note">${z.nieznane} ${odm(z.nieznane, "odcinek nie ma", "odcinki nie mają", "odcinków nie ma")} jeszcze daty premiery – nie da się ${z.nieznane === 1 ? "go" : "ich"} zaplanować.</p>` : ""}`;
+}
 
 function boczny(s){
   const prof = Object.entries(PROFILE).map(([k, v]) => `<button type="button" class="ek-prof" data-akcja="profil" data-v="${k}" aria-pressed="${P.profil === k}">
@@ -675,8 +803,7 @@ function boczny(s){
       <button type="button" data-akcja="sesja" data-v="-1" aria-label="Mniej">−</button><b>${P.sesja[P.profil]}</b>
       <button type="button" data-akcja="sesja" data-v="1" aria-label="Więcej">+</button></div></div>
     ${s.rt ? `<p class="ek-note">ok. ${Math.round(P.sesja[P.profil] * s.rt[0] / 6) / 10} h na sesję</p>` : ""}
-    <h4>Zakres i start</h4>
-    <label class="ek-field"><span>Od odcinka</span><span class="ek-nowrap"><input type="number" min="1" max="${s.ep || 1}" value="${E.od}" data-zmiana="od"> z ${s.ep || "?"}</span></label>
+    <h4>Zakres i start</h4>${panelZakresu(s)}
     <label class="ek-field"><span>Start oglądania</span><input type="date" value="${doInput(E.start)}" data-zmiana="start"></label>
     <h4>Wersja językowa</h4><p class="ek-note">Zaznacz akceptowane – wystarczy jedna</p>
     <div class="ek-chips"><button type="button" class="chip" data-akcja="jez" data-v="audio" aria-pressed="${P.audio}">Polskie audio</button>
@@ -690,10 +817,19 @@ function boczny(s){
 
 function hero(s, w){
   const b = w.najlepsza;
-  const zakres = w.od > 1 ? `Od odcinka ${w.od} do końca obejrzysz za ok.` : "Cały serial obejrzysz za ok.";
+  const tekstZakresu = w.od === 0 && w.n === w.N ? "Cały serial obejrzysz za ok."
+    : `${etykieta(w.lista[w.od])} – ${etykieta(w.lista[w.od + w.n - 1])} obejrzysz za ok.`;
   if (!s.d.some(d => d.ty === "subscription" || d.ty === "free"))
     return `<div class="ek-hero"><h2>Ten serial nie jest teraz dostępny w abonamencie</h2><p>Nie ma go w żadnym z serwisów: ${esc(D.meta.serwisy.map(x => x.nazwa).join(", "))}.</p></div>`;
+  if (!w.n) return `<div class="ek-hero"><h2>Nie ma czego zaplanować</h2><p>Wybrane odcinki nie mają jeszcze daty premiery.</p></div>`;
   if (!b) {
+    const znika = w.niepas.filter(o => o.znika);
+    if (znika.length && znika.length === w.niepas.length) {
+      const o = znika[0];
+      return `<div class="ek-hero blok"><span class="ek-tag red">Nie zdążysz obejrzeć</span>
+        <h2>${esc(s.t)} znika z platformy ${esc(svName(o.sv))} ${fd(new Date(o.d.wy * 1000))}</h2>
+        <p>Przy tym tempie ostatni odcinek wypada ${fd(w.daty[w.daty.length - 1])}. Przyspiesz oglądanie, zacznij wcześniej albo skróć zakres.</p></div>`;
+    }
     const powody = [...new Set(w.niepas.flatMap(o => o.powody))].slice(0, 3);
     return `<div class="ek-hero"><span class="ek-tag">Brak pasujących ofert</span>
       <h2>Żadna oferta nie spełnia Twoich wymagań</h2>
@@ -708,7 +844,7 @@ function hero(s, w){
       <span>${esc(PROFILE[P.profil].nazwa)} · ${esc(sesjaTxt())}</span>
       <button type="button" class="ek-tag ghost ek-mobile" data-akcja="ustawienia">Zmień ustawienia ↓</button></div>
     <div class="ek-hero-body"><div>
-      <p>${zakres}</p><div class="ek-big">${zl(b.total)}</div>
+      <p>${esc(tekstZakresu)}</p><div class="ek-big">${zl(b.total)}</div>
       <div class="ek-hero-plan">${esc(svName(b.sv))} · ${esc(b.plan)}</div>
       <p>${b.zero ? "Masz już tę platformę albo serial jest za darmo" : `${cykleTxt(b.cykle.length, b.mies)} × ${zl(b.cena)}`} · ${dni} ${odm(dni, "dzień", "dni", "dni")} oglądania · koniec ${fd(ost)}</p>
     </div>${b.url ? `<a class="ek-btn light" href="${esc(b.url)}" target="_blank" rel="noopener">Przejdź do ${esc(svName(b.sv))} ↗</a>` : ""}</div>
@@ -727,7 +863,7 @@ function plan(s, w){
     const kropki = c.odc.slice(0, 48).map(() => "<i></i>").join("") + (c.odc.length > 48 ? `<em>+${c.odc.length - 48}</em>` : "");
     return `<div class="ek-cykl${ostatni ? " last" : ""}"><div class="ek-cykl-hd"><b>${b.mies === 12 ? "Rok" : "Cykl"} ${i + 1}</b><b>${zl(b.cena)}</b></div>
       <small>${fdk(c.od)} – ${fd(c.do)}</small><div class="ek-dots">${kropki}</div>
-      <small>${c.odc.length ? `${c.odc.length} odc. (${c.odc.length > 1 ? `${w.od + c.odc[0]}–${w.od + c.odc[c.odc.length - 1]}` : w.od + c.odc[0]})` : "bez odcinków"}</small>
+      <small>${c.odc.length ? `${c.odc.length} odc. (${esc(etykieta(w.lista[w.od + c.odc[0]]))}${c.odc.length > 1 ? ` – ${esc(etykieta(w.lista[w.od + c.odc[c.odc.length - 1]]))}` : ""})` : "bez odcinków – czekasz na premierę"}</small>
       ${ostatni && !b.zero ? `<small class="ek-warn">Koniec oglądania ${fdk(ost)} · zrezygnuj przed ${fd(plusDni(c.do, 1))}</small>` : ""}</div>`;
   };
   const rozbicie = [`${w.n} odc.${s.rt ? ` × ${s.rt[0]} min` : ""}`, sesjaTxt(), `${dni} ${odm(dni, "dzień", "dni", "dni")} oglądania`,
@@ -738,7 +874,8 @@ function plan(s, w){
     <div class="ek-cykle">${lista.map(karta).join("")}${b.cykle.length > MAX ? `<div class="ek-cykl more">… i jeszcze ${b.cykle.length - MAX} ${odm(b.cykle.length - MAX, "cykl", "cykle", "cykli")}</div>` : ""}</div>
     <div class="ek-stats"><div><small>Pierwszy odcinek</small><b>${fd(w.daty[0])}</b></div><div><small>Ostatni odcinek</small><b>${fd(ost)}</b></div>
       <div><small>Płatne cykle</small><b>${b.zero ? "0" : cykleTxt(b.cykle.length, b.mies)}</b></div><div><small>Cena finalna</small><b>${zl(b.total)}</b></div></div>
-    <p class="ek-note">Odcinki numerowane od początku serialu. Dla seriali w emisji nie znamy jeszcze dat premier kolejnych odcinków.</p></div>`;
+    ${w.puste > 0 ? `<p class="ek-note">W trakcie oglądania czekasz na premiery: ${w.puste} ${w.tyg ? odm(w.puste, "tydzień", "tygodnie", "tygodni") : odm(w.puste, "dzień", "dni", "dni")} bez nowych odcinków.</p>` : ""}
+    ${w.tyg ? '<p class="ek-note">Przy oglądaniu tygodniowym odcinki nie mają przypisanego dnia – liczy się tydzień od startu.</p>' : ""}</div>`;
 }
 
 function oferta(o, i){
@@ -751,7 +888,7 @@ function oferta(o, i){
       ${o.p ? `<div class="meta">${o.p.ads ? "Z reklamami" : "Bez reklam"} · ${o.p.screens} ${odm(o.p.screens, "ekran", "ekrany", "ekranów")} · ${zl(o.p.monthly)} / mies.</div>` : ""}
       ${o.rocznyInfo ? `<div class="meta">${esc(o.rocznyInfo)}</div>` : ""}
       ${o.p?.note ? `<div class="meta">${esc(o.p.note)}</div>` : ""}
-      ${o.powody && o.powody.length ? `<div class="ek-why">Nie spełnia: ${esc(o.powody.join(", "))}</div>` : ""}</div>
+      ${o.powody && o.powody.length ? `<div class="ek-why${o.znika ? " red" : ""}">Nie spełnia: ${esc(o.powody.join(", "))}</div>` : ""}</div>
     <div class="ek-off-c"><div class="ek-price">${zl(o.total)}</div>
       <div class="meta">${o.zero ? "bez dodatkowych opłat" : `${cykleTxt(o.cykle.length, o.mies)} × ${zl(o.cena)}`}</div>
       ${o.url ? `<a class="ek-btn" href="${esc(o.url)}" target="_blank" rel="noopener">Przejdź do platformy ↗</a>` : ""}
@@ -775,14 +912,16 @@ function glowny(s){
 }
 
 function ekran(s){
-  if (E.id !== s.id) { E.id = s.id; E.start = dzis(); E.od = 1; }
-  const godz = s.rt && s.ep ? Math.round(s.ep * s.rt[0] / 60) : null;
+  if (E.id !== s.id) { E.id = s.id; E.start = dzis(); E.od = 0; E.do = null; }
+  const L = odcinki(s), lSez = s.sz ? s.sz.filter(c => c > 0).length : s.se, lOdc = L.length || s.ep;
+  const godz = s.rt && lOdc ? Math.round(lOdc * s.rt[0] / 60) : null;
   const ileSv = new Set(s.d.filter(d => d.ty === "subscription" || d.ty === "free").map(d => d.s)).size;
-  const sub = [s.te || s.to, s.se ? `${s.se} ${odm(s.se, "sezon", "sezony", "sezonów")}` : "", s.ep ? `${s.ep} ${odm(s.ep, "odcinek", "odcinki", "odcinków")}` : "",
+  const sub = [s.te || s.to, lSez ? `${lSez} ${odm(lSez, "sezon", "sezony", "sezonów")}` : "", lOdc ? `${lOdc} ${odm(lOdc, "odcinek", "odcinki", "odcinków")}` : "",
     s.rt ? `ok. ${s.rt[0]} min` : "", godz ? `łącznie ok. ${godz} h` : "", `dostępny na ${ileSv} ${odm(ileSv, "platformie", "platformach", "platformach")}`].filter(Boolean);
   $("#ekran").innerHTML = `<a class="ek-back" href="#">← Wróć do katalogu</a>
     <div class="ek-head"><div class="ek-poster">${poster(s)}</div></div>
-      <div><div class="ek-tags">${s.g.slice(0, 3).map(g => `<span class="ek-chip">${esc(g)}</span>`).join("")}${lata(s) ? `<span class="ek-chip">${esc(lata(s))}</span>` : ""}</div>
+      <div><div class="ek-tags">${s.g.slice(0, 3).map(g => `<span class="ek-chip">${esc(g)}</span>`).join("")}${lata(s) ? `<span class="ek-chip">${esc(lata(s))}</span>` : ""}${s.st ? `<span class="ek-chip ${s.st === "e" ? "live" : ""}">${s.st === "e" ? "W emisji" : "Zakończony"}</span>` : ""}</div>
+      ${s.sz && s.sz.length > 1 ? `<p class="meta ek-sez">${s.sz.map((c, i) => `S${i + 1}: ${c ? c + " odc." : "zapowiedziany"}`).join(" · ")}</p>` : ""}
       <h1>${esc(s.t)}</h1><p class="meta">${esc(sub.join(" · "))}</p>
       <button type="button" class="ek-link" data-akcja="info">Opis, obsada i dostępność →</button></div></div>
     <div class="ek-grid"><aside class="ek-side" id="ek-side">${boczny(s)}</aside><div class="ek-main" id="ek-main">${glowny(s)}</div></div>`;
@@ -800,7 +939,16 @@ $("#ekran").addEventListener("click", e => {
     case "sesja": P.sesja[P.profil] = Math.min(30, Math.max(1, P.sesja[P.profil] + Number(v))); break;
     case "jez": P[v] = !P[v]; break;
     case "jakosc": P.jakosc = Number(v); break;
-    case "reset": P = kopia(DOMYSLNE); E.start = dzis(); E.od = 1; break;
+    case "reset": P = kopia(DOMYSLNE); E.start = dzis(); E.od = 0; E.do = null; break;
+    case "caly": E.od = 0; E.do = null; break;
+    case "sezon": case "do-konca-sezonu": {
+      const L = odcinki(byId[E.id]), sz = L[E.od].s;
+      if (b.dataset.akcja === "sezon") E.od = L.findIndex(x => x.s === sz);
+      E.do = L.reduce((m, x, i) => x.s === sz ? i : m, E.od);
+      break;
+    }
+    case "kolejne": { const z = zakres(byId[E.id]); E.do = z.od + z.maxN - 1; break; }
+    case "domyslny": E.do = null; break;
     case "info": otworz(E.id); return;
     case "ustawienia": $("#ek-side").scrollIntoView({behavior:"smooth"}); return;
   }
@@ -810,13 +958,23 @@ $("#ekran").addEventListener("change", e => {
   const el = e.target.closest("[data-zmiana]"); if (!el) return;
   const s = byId[E.id];
   switch (el.dataset.zmiana) {
-    case "od": E.od = Math.min(Math.max(1, Math.round(Number(el.value) || 1)), s.ep || 1); el.value = E.od; break;
+    case "od-s": case "do-s": {
+      const L = odcinki(s), sz = Number(el.value);
+      if (el.dataset.zmiana === "od-s") E.od = L.findIndex(x => x.s === sz);
+      else E.do = L.reduce((m, x, i) => x.s === sz && x.pr !== "?" ? i : m, L.findIndex(x => x.s === sz));
+      break;
+    }
+    case "od-e": E.od = Number(el.value); break;
+    case "do-e": E.do = Number(el.value); break;
+    case "od-nr": E.od = Math.max(0, Math.round(Number(el.value) || 1) - 1); break;
+    case "do-nr": E.do = Math.max(0, Math.round(Number(el.value) || 1) - 1); break;
     case "start": E.start = zInput(el.value) || dzis(); break;
     case "bezReklam": P.bezReklam = el.checked; break;
     case "mam": P.mam = el.checked ? [...new Set([...P.mam, el.value])] : P.mam.filter(x => x !== el.value); break;
     case "sort": P.sort = el.value; break;
   }
-  zapiszP(); odswiez(false);
+  if (E.do != null && E.do < E.od) E.do = null;          // „do” nie może być przed „od”
+  zapiszP(); odswiez(["od-s","do-s","od-e","do-e","od-nr","do-nr","start"].includes(el.dataset.zmiana));
 });
 
 // ---- przełączanie katalog ↔ ekran ----
