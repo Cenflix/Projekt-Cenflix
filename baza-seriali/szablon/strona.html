@@ -164,6 +164,9 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .ek-tag.small{font-size:11px;padding:2px 8px;display:inline-block;margin-top:6px}
 .ek-hero-body{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-top:14px}
 .ek-big{font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1;color:#fff}
+.ek-mies{font-size:18px;font-weight:600;letter-spacing:0;margin-left:8px;opacity:.85;white-space:nowrap}
+.ek-hero p.ek-suma{font-size:15px;color:#fff;margin-top:8px}
+.ek-suma b{font-size:18px}
 .ek-hero-plan{font-size:18px;font-weight:700;margin-top:10px;color:#fff}
 .ek-hero-ft{display:flex;flex-wrap:wrap;gap:6px 22px;border-top:1px solid #34343b;margin-top:16px;padding-top:12px;font-size:12.5px;color:#b5b5bd}
 .ek-hero-ft b{color:#fff}
@@ -279,6 +282,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .kal-ost-t{color:var(--warn);font-weight:600;height:auto!important}
 .kal.caly .kal-tlo{background-image:none}
 .kal.caly .kal-t>i{border-radius:2px}
+.kal.tyg .kal-gr{border-left-width:1px}
 .pl-zoom{margin:0;flex:none}
 .pl-zoom button{padding:5px 12px;white-space:nowrap}
 .pl-ust summary,.pl-warianty summary{color:var(--ink)}
@@ -652,6 +656,14 @@ function plusMies(d, n){
   const ost = new Date(r, m + 1, 0).getDate();
   return new Date(r, m, Math.min(d.getDate(), ost), 12);
 }
+// ile miesięcy (z ułamkiem) trwa okres od–do włącznie: pełne miesiące kalendarzowe + reszta dni
+function ileMies(od, doD){
+  const kon = plusDni(doD, 1); let n = 0;
+  while (plusMies(od, n + 1) <= kon) n++;
+  const a = plusMies(od, n), b = plusMies(od, n + 1);
+  return n + (kon - a) / (b - a);
+}
+const naMies = (kwota, od, doD) => { const m = ileMies(od, doD); return m > 0 ? kwota / m : kwota; };
 const fd = d => d.toLocaleDateString("pl-PL", {day:"2-digit", month:"2-digit", year:"numeric"});
 const fdk = d => d.toLocaleDateString("pl-PL", {day:"2-digit", month:"2-digit"});
 const doInput = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -938,7 +950,9 @@ function hero(s, w){
       <span>${esc(PROFILE[P.profil].nazwa)} · ${esc(sesjaTxt())}</span>
       <button type="button" class="ek-tag ghost ek-mobile" data-akcja="ustawienia">Zmień ustawienia ↓</button></div>
     <div class="ek-hero-body"><div>
-      <p>${esc(tekstZakresu)}</p><div class="ek-big">${zl(b.total)}</div>
+      ${b.zero ? `<p>${esc(tekstZakresu)}</p><div class="ek-big">${zl(b.total)}</div>`
+        : `<p>Średnio na miesiąc</p><div class="ek-big">${zl(naMies(b.total, b.cykle[0].od, koniecCyklu))}<span class="ek-mies">/ mies.</span></div>
+      <p class="ek-suma">${esc(tekstZakresu)} <b>${zl(b.total)}</b></p>`}
       <div class="ek-hero-plan">${esc(svName(b.sv))} · ${esc(b.plan)}</div>
       <p>${b.zero ? "Masz już tę platformę albo serial jest za darmo" : `${cykleTxt(b.cykle.length, b.mies)} × ${zl(b.cena)}`} · ${dni} ${odm(dni, "dzień", "dni", "dni")} oglądania · koniec ${fd(ost)}</p>
     </div>${b.url ? `<a class="ek-btn light" href="${esc(b.url)}" target="_blank" rel="noopener">Przejdź do ${esc(svName(b.sv))} ↗</a>` : ""}</div>
@@ -1386,6 +1400,13 @@ function panelUstawienPlanu(){
     <p class="ek-note">Ustawienia zapisują się na Twoim koncie.</p></details>`;
 }
 
+// od pierwszej opłaty do końca ostatniego opłaconego cyklu (przerwy w subskrypcjach też się liczą)
+function zakresWariantu(v){
+  const ok = v.platformy.filter(k => !k.zero).flatMap(k => k.okresy);
+  if (!ok.length || !v.total) return null;
+  return {od:new Date(Math.min(...ok.map(o => o.od))), do:new Date(Math.max(...ok.map(o => o.do)))};
+}
+const miesTxt = m => { const r = Math.round(m * 10) / 10; return `${String(r).replace(".", ",")} ${Number.isInteger(r) ? odm(r, "miesiąc", "miesiące", "miesięcy") : "mies."}`; };
 function panelWyniku(recs){
   const w = PL.wynik;
   if (!recs.some(r => r.n)) return `<div class="ek-hero"><h2>Dodaj seriale do planu</h2><p>Otwórz serial w katalogu i kliknij „Dodaj do planu”.</p></div>`;
@@ -1404,10 +1425,15 @@ function panelWyniku(recs){
       ${k.zero ? "" : ` · <span class="pl-rez">zrezygnuj przed ${fd(plusDni(o.do, 1))}</span>`}</li>`).join("");
     return `<div class="pl-plat">${avatar(k.sv)}<div><b>${esc(nazwa)}</b><ul>${ok}</ul></div><b class="pl-plat-c">${zl(k.total)}</b></div>`;
   };
-  const inne = w.warianty.slice(1).map(v => `<div class="pl-inny"><b>+${zl(v.total - najl.total)}</b> · ${v.platformy.map(k => `${esc(svName(k.sv))}${k.p ? " " + esc(k.p.plan) + (k.mies === 12 ? " (rocznie)" : "") : ""}`).join(", ")} · razem ${zl(v.total)}</div>`).join("");
+  const inne = w.warianty.slice(1).map(v => `<div class="pl-inny"><b>+${zl(v.total - najl.total)}</b>${(z => z ? ` (≈ ${zl(naMies(v.total, z.od, z.do))} / mies.)` : "")(zakresWariantu(v))} · ${v.platformy.map(k => `${esc(svName(k.sv))}${k.p ? " " + esc(k.p.plan) + (k.mies === 12 ? " (rocznie)" : "") : ""}`).join(", ")} · razem ${zl(v.total)}</div>`).join("");
   return `<div class="ek-hero">
       <div class="ek-tags"><span class="ek-tag">Najtaniej dla Twojego planu</span><span id="pl-licz"></span></div>
-      <div class="ek-hero-body"><div><p>Cały plan obejrzysz za ok.</p><div class="ek-big">${zl(najl.total)}</div></div></div>
+      <div class="ek-hero-body"><div>${(() => {
+        const z = zakresWariantu(najl);
+        if (!z) return `<p>Cały plan obejrzysz za</p><div class="ek-big">${zl(0)}</div>`;
+        return `<p>Średnio na miesiąc</p><div class="ek-big">${zl(naMies(najl.total, z.od, z.do))}<span class="ek-mies">/ mies.</span></div>
+          <p class="ek-suma">Razem za cały plan: <b>${zl(najl.total)}</b> · ${fd(z.od)} – ${fd(z.do)} (${miesTxt(ileMies(z.od, z.do))})</p>`;
+      })()}</div></div>
       <div class="pl-plats">${najl.platformy.map(blokPlatformy).join("")}</div>
       <div class="ek-hero-ft"><span>Szacunek na podstawie Twojego planu – ostateczne warunki określa platforma.</span>${w.przyblizony ? "<span>Bardzo dużo kombinacji – wynik przybliżony.</span>" : ""}</div>
     </div>
@@ -1418,20 +1444,23 @@ function panelWyniku(recs){
 function kalendarzPlanu(recs){
   const aktywne = recs.filter(r => r.n);
   if (!aktywne.length) return "";
-  const D0 = new Date(Math.min(dzis(), ...aktywne.map(r => r.start)));
-  const caly = PL.zoom === "caly", LBL = window.innerWidth < 600 ? 110 : 170;
+  const caly = PL.zoom === "caly", tyg = PL.zoom === "tyg";
+  let D0 = new Date(Math.min(dzis(), ...aktywne.map(r => r.start)));
+  if (tyg) D0 = plusDni(D0, -((D0.getDay() + 6) % 7));   // od poniedziałku: kolumna = tydzień kalendarzowy
+  const LBL = window.innerWidth < 600 ? 110 : 170;
   const w = PL.wynik && PL.wynik.warianty && PL.wynik.warianty[0];
   const konce = aktywne.map(r => r.ostBlok.do).concat(w ? w.platformy.flatMap(k => k.okresy.map(o => o.do)) : []);
   const blokady = PL.wynik && PL.wynik.blokady || [];
   let DN = new Date(Math.max(...konce)); DN = plusDni(DN, 3);
-  let dni = Math.round((DN - D0) / DZIEN) + 1; const MAXD = caly ? 3700 : 1100, uciete = dni > MAXD; if (uciete) dni = MAXD;
+  let dni = Math.round((DN - D0) / DZIEN) + 1; const MAXD = caly || tyg ? 3700 : 1100, uciete = dni > MAXD; if (uciete) dni = MAXD;
   const dostepne = Math.max(300, (($("#pl-kal") && $("#pl-kal").clientWidth) || 900) - LBL - 4);
-  const W = caly ? Math.min(24, dostepne / dni) : 24;
+  const W = caly ? Math.min(24, dostepne / dni) : tyg ? 24 / 7 : 24;
+  const tydz = d => Math.floor(Math.round((d - D0) / DZIEN) / 7);
   const x = d => Math.round((d - D0) / DZIEN) * W;
   let tlo = "", glowa = "", dniH = "";
   for (let i = 0; i < dni; i++) {
     const d = plusDni(D0, i), wd = d.getDay();
-    if (!caly && (wd === 0 || wd === 6)) tlo += `<i class="kal-we" style="left:${i * W}px;width:${W}px"></i>`;
+    if (!caly && !tyg && (wd === 0 || wd === 6)) tlo += `<i class="kal-we" style="left:${i * W}px;width:${W}px"></i>`;
     if (d.getDate() === 1 || i === 0) {
       const ost = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(), ile = Math.min(ost - d.getDate() + 1, dni - i);
       if (d.getMonth() % 2) tlo += `<i class="kal-mies" style="left:${i * W}px;width:${ile * W}px"></i>`;
@@ -1441,7 +1470,8 @@ function kalendarzPlanu(recs){
       glowa += `<span class="kal-m" style="left:${i * W}px;max-width:${szer}px">${nazwa.charAt(0).toUpperCase() + nazwa.slice(1)}</span>`;
       if (i) tlo += `<i class="kal-gr" style="left:${i * W}px"></i>`;
     }
-    if (!caly) dniH += `<span class="kal-d${wd === 0 || wd === 6 ? " we" : ""}" style="left:${i * W}px">${d.getDate()}</span>`;
+    if (tyg) { if (i % 7 === 0) dniH += `<span class="kal-d" style="left:${i * W}px" title="${esc("tydzień " + fdk(d) + "–" + fdk(plusDni(d, 6)))}">${d.getDate()}</span>`; }
+    else if (!caly) dniH += `<span class="kal-d${wd === 0 || wd === 6 ? " we" : ""}" style="left:${i * W}px">${d.getDate()}</span>`;
   }
   tlo += `<i class="kal-dzis" style="left:${x(dzis()) + W / 2}px" title="Dziś"></i>`;
   // wiersze seriali (części jednego serialu w jednym wierszu)
@@ -1455,6 +1485,19 @@ function kalendarzPlanu(recs){
         el += `<i class="kal-tyg" style="left:${x(r.poczatek)}px;width:${Math.max(3, x(r.ostBlok.do) - x(r.poczatek) + W)}px;background:${ws.kolor}" title="${esc(tytul)}">${x(r.ostBlok.do) - x(r.poczatek) > 60 ? r.n + " odc." : ""}</i>`;
         const blc = blokady.find(b => b.r === r && b.znika);
         if (blc) el += `<i class="kal-x" style="left:${x(plusDni(blc.znika.data, 1))}px;width:${Math.max(3, x(r.ostBlok.do) - x(blc.znika.data))}px" title="${esc(`Znika z ${svName(blc.znika.sv)} ${fd(blc.znika.data)}`)}"></i>`;
+        continue;
+      }
+      if (tyg) {   // kratka = tydzień: liczba odcinków obejrzanych w danym tygodniu
+        const wTyg = {};
+        r.plan.forEach((it, i) => { (wTyg[tydz(it.data)] = wTyg[tydz(it.data)] || []).push(r.od + i); });
+        const t0 = tydz(r.plan[0].data), t1 = tydz(r.plan[r.plan.length - 1].data);
+        for (let t = t0; t <= t1; t++) {
+          const odc = wTyg[t], od = plusDni(D0, t * 7), doD = plusDni(od, 6);
+          const tytul = odc ? `${ws.s.t}: ${etykieta(r.L[odc[0]])}${odc.length > 1 ? " – " + etykieta(r.L[odc[odc.length - 1]]) : ""} (${fdk(od)}–${fdk(doD)})` : `Czekasz na premierę (${fdk(od)}–${fdk(doD)})`;
+          el += `<i class="${odc ? "kal-dz" : "kal-czek"}" style="left:${t * 24 + 2}px;width:20px${odc ? ";background:" + ws.kolor : ""}" title="${esc(tytul)}">${odc ? odc.length : ""}</i>`;
+        }
+        const blt = blokady.find(b => b.r === r && b.znika);
+        if (blt) el += `<i class="kal-x" style="left:${x(plusDni(blt.znika.data, 1))}px;width:${Math.max(3, x(r.ostBlok.do) - x(blt.znika.data))}px" title="${esc(`Znika z ${svName(blt.znika.sv)} ${fd(blt.znika.data)}`)}"></i>`;
         continue;
       }
       const uzyte = {};
@@ -1492,17 +1535,17 @@ function kalendarzPlanu(recs){
     return `<div class="kal-r sub"><div class="kal-l">${avatar(k.sv)} ${esc(svName(k.sv))}</div><div class="kal-t">${el}</div></div>`;
   };
   return `<div class="ek-card pl-kal" style="--lbl:${LBL}px"><div class="ek-card-hd"><h2>Kalendarz</h2>
-      <div class="ek-seg pl-zoom"><button type="button" data-akcja="pl-zoom" data-v="dni" aria-pressed="${!caly}">Dni</button><button type="button" data-akcja="pl-zoom" data-v="caly" aria-pressed="${caly}">Cały plan</button></div>
-      <span class="meta pl-leg"><i class="kal-dz l"></i> dzień oglądania <i class="kal-tyg l"></i> tydzień oglądania <i class="kal-czek l"></i> czekasz na premierę
+      <div class="ek-seg pl-zoom"><button type="button" data-akcja="pl-zoom" data-v="dni" aria-pressed="${!caly && !tyg}">Dni</button><button type="button" data-akcja="pl-zoom" data-v="tyg" aria-pressed="${tyg}">Tygodnie</button><button type="button" data-akcja="pl-zoom" data-v="caly" aria-pressed="${caly}">Cały plan</button></div>
+      <span class="meta pl-leg">${tyg ? '<i class="kal-dz l"></i> tydzień z odcinkami (liczba = ile odcinków)' : '<i class="kal-dz l"></i> dzień oglądania <i class="kal-tyg l"></i> tydzień oglądania'} <i class="kal-czek l"></i> czekasz na premierę
       <i class="kal-ost l"></i> po końcu subskrypcji <i class="kal-x l"></i> po zniknięciu z platformy</span></div>
-    <div class="kal-scroll"><div class="kal${caly ? " caly" : ""}" style="width:${dni * W + LBL}px">
+    <div class="kal-scroll"><div class="kal${caly ? " caly" : tyg ? " tyg" : ""}" style="width:${dni * W + LBL}px">
       <div class="kal-tlo" style="width:${dni * W}px">${tlo}</div>
       <div class="kal-r gl"><div class="kal-l"></div><div class="kal-t">${glowa}</div></div>
-      ${caly ? "" : `<div class="kal-r dn"><div class="kal-l"></div><div class="kal-t">${dniH}</div></div>`}
+      ${caly ? "" : `<div class="kal-r dn${tyg ? " tg" : ""}"><div class="kal-l"></div><div class="kal-t">${dniH}</div></div>`}
       ${wiersze.map(wierszSerialu).join("")}
       ${w ? `<div class="kal-r sep"><div class="kal-l">Subskrypcje</div><div class="kal-t"></div></div>${w.platformy.map(wierszPlatformy).join("")}` : ""}
     </div></div>
-    ${uciete ? `<p class="ek-note">Kalendarz pokazuje pierwsze ${caly ? "10 lat" : "3 lata"} planu.</p>` : ""}</div>`;
+    ${uciete ? `<p class="ek-note">Kalendarz pokazuje pierwsze ${caly || tyg ? "10 lat" : "3 lata"} planu.</p>` : ""}</div>`;
 }
 
 function ekranPlanu(){
