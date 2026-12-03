@@ -55,6 +55,29 @@ def main():
     for r in db.execute("SELECT * FROM zapowiedzi"):
         zap.setdefault(r["serial_id"], []).append(r)
     tm = {r["serial_id"]: r for r in db.execute("SELECT * FROM tmdb")}
+    sez = {}
+    for r in db.execute("SELECT * FROM sezony ORDER BY serial_id, sezon"):
+        sez.setdefault(r["serial_id"], []).append(r)
+    em = {r["serial_id"]: r for r in db.execute("SELECT * FROM emisja")}
+    dzis = datetime.now(timezone.utc).date().isoformat()
+
+    def sezony_strony(serial_id):
+        """sz: odcinki w każdym sezonie; pr: nadchodzące premiery [sezon, odcinek, data|null]; st: e/k."""
+        lista = sez.get(serial_id) or []
+        e = em.get(serial_id)
+        st = None
+        if e and e["status"]:
+            st = "k" if e["status"] in ("Ended", "Canceled") else "e"
+        sz = [r["odcinki"] or 0 for r in lista] or None
+        pr = []
+        if e and e["w_emisji"]:
+            for r in lista:
+                daty = json.loads(r["premiery"]) if r["premiery"] else []
+                ost_znana = max((i for i, p in enumerate(daty) if p and p < dzis), default=-1)
+                for i, p in enumerate(daty):
+                    if (p and p >= dzis) or (p is None and i > ost_znana):
+                        pr.append([r["sezon"], i + 1, p])
+        return sz, pr or None, st
 
     jezyki_uzyte, dostawcy, kraje = {}, {}, {}
 
@@ -104,6 +127,7 @@ def main():
                   for z in zap.get(s["id"], [])],
             "w": mapa or None,
         })
+        seriale[-1]["sz"], seriale[-1]["pr"], seriale[-1]["st"] = sezony_strony(s["id"])
 
     widoczne = {s["id"] for s in seriale}
     historia = [{"dt": h["data"], "id": h["serial_id"], "s": h["serwis"], "e": h["zdarzenie"],

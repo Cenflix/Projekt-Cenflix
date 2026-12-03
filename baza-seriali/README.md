@@ -48,6 +48,16 @@ Zużycie widać w podsumowaniu każdego uruchomienia (zakładka Actions). TMDB n
 | `tmdb` | tylko dane z TMDB | nie |
 | `tylko_strona` | tylko generuje stronę od nowa (np. po zmianie szablonu) | nie |
 
+## Sezony, odcinki i premiery
+
+Z TMDB pobieramy też liczbę odcinków w każdym sezonie, daty premier odcinków i status serialu
+(w emisji / zakończony) – tabele `sezony` i `emisja`. Na stronie każdy serial ma pola `sz` (odcinki w sezonach),
+`pr` (nadchodzące premiery: sezon, odcinek, data) i `st` (`e` = w emisji, `k` = zakończony).
+Seriale w emisji są odświeżane co `tmdb_odswiezanie_w_emisji_co_dni` (domyślnie 7), pozostałe co 30 dni.
+
+**Jednorazowo po wprowadzeniu tej zmiany** uruchom workflow w trybie `tmdb` dwa razy (jedno uruchomienie
+pobiera do 3000 seriali). Tryb `tmdb` nie zużywa limitu Streaming Availability.
+
 ## Zmiana ustawień (`config.json`)
 
 - `serwisy` – lista serwisów. Podsumowanie uruchomienia pokazuje wszystkie serwisy, które API obsługuje w Polsce.
