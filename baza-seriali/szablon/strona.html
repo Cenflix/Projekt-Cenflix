@@ -202,6 +202,89 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .ek-av{width:34px;height:34px;border-radius:9px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
 .ek-off-c{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .ek-price{font-size:24px;font-weight:800}
+#planek{padding-top:18px;padding-bottom:30px}
+.pl-hd{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.pl-hd h1{font-size:30px;margin:0;letter-spacing:-.02em}
+.pl-grid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:20px;align-items:start}
+.pl-lista,.pl-prawa{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pl-poz{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--kol,var(--line));border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);font-size:13.5px}
+.pl-poz.ciag{opacity:.45}
+.pl-poz-hd{display:flex;gap:8px;align-items:flex-start}
+.pl-uchwyt{cursor:grab;color:var(--muted);letter-spacing:-3px;padding-top:4px;user-select:none}
+.pl-nr{width:42px;font:inherit;font-size:13px;padding:3px 4px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);text-align:center}
+.pl-tyt{flex:1;min-width:0}
+.pl-tyt b{font-size:15px}
+.pl-czesc{font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:var(--muted)}
+.pl-sz{font-size:11.5px;margin-top:2px}
+.pl-x{border:0;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;padding:0 2px}
+.pl-pola{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.pl-rz{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pl-rz select{font:inherit;font-size:13px;padding:6px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.pl-start{flex:1;margin:0}
+.pl-pods{margin:8px 0 0}
+.pl-uwaga{margin:6px 0 0;color:var(--warn);font-size:12.5px;font-weight:600}
+.pl-akcje{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.pl-akcje:empty{display:none}
+.ek-btn.light2{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.pl-ust summary,.pl-warianty summary{cursor:pointer;font-weight:700}
+.pl-ust h4{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:14px 0 6px}
+.pl-mam{display:grid;grid-template-columns:1fr 1fr}
+.pl-plats{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.pl-plat{display:flex;gap:10px;align-items:flex-start;border-top:1px solid #34343b;padding-top:10px}
+.pl-plat div{flex:1}
+.pl-plat ul{margin:4px 0 0;padding-left:18px;color:#c9c9d0;font-size:13px}
+.pl-plat-c{font-size:17px;color:#fff}
+.pl-rez{color:#ffd27a}
+.pl-inny{padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.pl-inny:first-of-type{margin-top:8px}
+.pl-dodaj{display:inline-block;margin-top:8px;font:inherit;font-size:13.5px;font-weight:700;padding:8px 14px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none}
+.pl-dodaj.secondary{background:none;color:var(--ink);border:1px solid var(--line);font-weight:500}
+#pl-dlg{border:0;border-radius:16px;padding:0;max-width:420px;width:calc(100% - 32px);background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
+#pl-dlg::backdrop{background:rgba(0,0,0,.45)}
+.pl-okno{padding:22px}
+.pl-okno h3{margin:0 0 6px;font-size:18px}
+.pl-okno-btn{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.pl-okno-btn .ek-btn{font-size:14px;cursor:pointer}
+/* kalendarz */
+.pl-kal{padding:16px 0 12px}
+.pl-kal .ek-card-hd{padding:0 18px 10px}
+.pl-leg{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12px}
+.pl-leg i{display:inline-block;width:16px;height:10px;position:static;border-radius:2px;vertical-align:-1px}
+.kal-scroll{overflow-x:auto;border-top:1px solid var(--line)}
+.kal{position:relative;padding-bottom:6px}
+.kal-tlo{position:absolute;left:var(--lbl,170px);top:0;bottom:0;background-image:repeating-linear-gradient(to right,transparent 0 23px,var(--line) 23px 24px);pointer-events:none}
+.kal-tlo i{position:absolute;top:0;bottom:0}
+.kal-we{background:rgba(127,127,127,.07)}
+.kal-mies{background:rgba(127,127,127,.06)}
+.kal-gr{width:0;border-left:2px solid var(--muted);opacity:.5}
+.kal-dzis{width:0;border-left:2px solid #c62828}
+.kal-r{display:flex;position:relative;min-height:30px;border-bottom:1px solid var(--line)}
+.kal-r.gl,.kal-r.dn{min-height:22px;border-bottom:0}
+.kal-r.dn{border-bottom:1px solid var(--line)}
+.kal-r.sep{min-height:24px;border-bottom:2px solid var(--line)}
+.kal-r.sep .kal-l{font-weight:700;color:var(--ink)}
+.kal-l{position:sticky;left:0;z-index:2;width:var(--lbl,170px);box-sizing:border-box;flex:none;background:var(--panel);padding:6px 10px;font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px;border-right:1px solid var(--line)}
+.kal-l>i{width:10px;height:10px;border-radius:3px;flex:none}
+.kal-l .ek-av{width:20px;height:20px;font-size:11px;border-radius:5px}
+.kal-t{position:relative;flex:1}
+.kal-t>i,.kal-t>span{position:absolute;top:5px;height:20px;border-radius:4px;font-style:normal;font-size:11px;line-height:20px;white-space:nowrap;overflow:hidden}
+.kal-m{top:3px!important;font-size:12px!important;font-weight:700;padding-left:4px;color:var(--ink)}
+.kal-d{width:24px;text-align:center;top:1px!important;color:var(--muted)}
+.kal-d.we{color:var(--ink);font-weight:600}
+.kal-dz{color:#fff;text-align:center;font-weight:700}
+.kal-tyg{color:#fff;padding-left:6px;font-weight:600}
+.kal-czek{border:1.5px dashed var(--muted);opacity:.6;box-sizing:border-box}
+.kal-x{background:repeating-linear-gradient(45deg,#e24b4a 0 3px,transparent 3px 7px);border:1px solid #e24b4a;box-sizing:border-box}
+.kal-ost{background:repeating-linear-gradient(45deg,#ef9f27 0 3px,transparent 3px 7px);border:1px solid #ef9f27;box-sizing:border-box}
+.kal-ost-t{color:var(--warn);font-weight:600;height:auto!important}
+.kal.caly .kal-tlo{background-image:none}
+.kal.caly .kal-t>i{border-radius:2px}
+.pl-zoom{margin:0;flex:none}
+.pl-zoom button{padding:5px 12px;white-space:nowrap}
+.pl-ust summary,.pl-warianty summary{color:var(--ink)}
+.kal-sub{background:var(--chip);border:1px solid var(--line);color:var(--ink);padding-left:8px;box-sizing:border-box}
+.pl-leg .kal-dz{background:#7F77DD}.pl-leg .kal-tyg{background:#1D9E75;width:28px}
+@media (max-width:980px){.pl-grid{grid-template-columns:1fr}.pl-prawa{order:-1}}
 .ek-why.red{color:#c62828}
 .ek-hero.blok{border:2px solid #c62828}
 .ek-tag.red{background:#c62828;color:#fff}
@@ -310,6 +393,8 @@ footer p{margin:4px 0}
 </main>
 
 <section id="ekran" class="wrap" hidden></section>
+<section id="planek" class="wrap" hidden></section>
+<dialog id="pl-dlg"></dialog>
 
 <dialog id="dlg"></dialog>
 
@@ -521,6 +606,7 @@ function otworz(id){
     ${s.o ? `<p class="ov">${esc(s.o)}</p>` : ""}
     ${ludzie.length ? `<p class="meta">${esc(ludzie.join(" · "))}</p>` : ""}
     <a class="ek-cta" href="#serial/${encodeURIComponent(s.id)}">Zaplanuj oglądanie i sprawdź koszt →<small>plan, cykle rozliczeniowe, najtańsza platforma</small></a>
+    <div data-plan-miejsce="${esc(s.id)}">${przyciskPlanu(s, false)}</div>
     <div class="sec"><h3>${esc(WKRAJU[D.meta.kraj] || "Kraj: " + kraj(D.meta.kraj.toUpperCase()))}</h3>${opcje || '<div class="meta">Obecnie niedostępny w wybranych serwisach.</div>'}</div>
     ${zap ? `<div class="sec"><h3>Zapowiedzi</h3>${zap}</div>` : ""}
     ${swiat}
@@ -597,7 +683,13 @@ const etykieta = o => o ? (o.s ? `S${o.s} O${o.e}` : `odc. ${o.e}`) : "";
 // Bloki oglądania: dzień (binging, codziennie), tydzień liczony od startu, weekend.
 // blok(i) = {od, do, sloty: dzień każdego miejsca na odcinek, tyg: odcinki nie mają przypisanego dnia}
 // dla(data) = pierwszy blok, który kończy się w tym dniu lub później
-function bloki(start, profil, k){
+function bloki(start, profil, k, wolne0){
+  const B = bloki0(start, profil, k);
+  if (wolne0 == null || wolne0 >= B.k) return B;
+  const blok = B.blok;
+  return {...B, blok: i => { const b = blok(i); return i === 0 ? {...b, sloty:b.sloty.slice(b.sloty.length - wolne0)} : b; }};
+}
+function bloki0(start, profil, k){
   k = Math.max(1, k);
   const roz = d => Math.round((d - start) / DZIEN);
   if (profil === "weekly") return {k,
@@ -625,12 +717,12 @@ function bloki(start, profil, k){
 // Harmonogram: każdy odcinek w najwcześniejszym wolnym miejscu, nie przed premierą.
 // Zatrzymuje się na odcinku bez znanej daty premiery. Zwraca [{data, blok}].
 function zaplanuj(lista, B){
-  const out = [], k = B.k; let i = 0, slot = 0, b = B.blok(0);
+  const out = []; let i = 0, slot = 0, b = B.blok(0);
   for (const o of lista) {
     if (o.pr === "?") break;
     for (let straz = 0; ; straz++) {
       if (straz > 50000) return out;
-      if (slot >= k) { i++; slot = 0; b = B.blok(i); }
+      if (slot >= b.sloty.length) { i++; slot = 0; b = B.blok(i); }
       if (o.pr && o.pr > b.do) { const j = B.dla(o.pr); if (j > i) { i = j; slot = 0; b = B.blok(i); continue; } }
       const dzien = b.sloty[slot];
       if (!o.pr || (b.tyg ? o.pr <= b.do : o.pr <= dzien)) {
@@ -654,9 +746,11 @@ function domyslnaLiczba(lista, B){
     const p = zaplanuj(lista.slice(0, n + 1), B);
     if (p.length === n + 1 && p[n].blok === ost) n++; else break;
   }
-  while (n + B.k <= lista.length) {
-    const p = zaplanuj(lista.slice(0, n + B.k), B);
-    if (p.length === n + B.k && p.slice(n).every(x => x.blok === ost + 1)) { n += B.k; ost++; } else break;
+  for (;;) {
+    const cap = B.blok(ost + 1).sloty.length;            // pierwszy blok bywa mniejszy (dopełnienie po poprzednim serialu)
+    if (n + cap > lista.length) break;
+    const p = zaplanuj(lista.slice(0, n + cap), B);
+    if (p.length === n + cap && p.slice(n).every(x => x.blok === ost + 1)) { n += cap; ost++; } else break;
   }
   return Math.max(1, n);
 }
@@ -923,7 +1017,8 @@ function ekran(s){
       <div><div class="ek-tags">${s.g.slice(0, 3).map(g => `<span class="ek-chip">${esc(g)}</span>`).join("")}${lata(s) ? `<span class="ek-chip">${esc(lata(s))}</span>` : ""}${s.st ? `<span class="ek-chip ${s.st === "e" ? "live" : ""}">${s.st === "e" ? "W emisji" : "Zakończony"}</span>` : ""}</div>
       ${s.sz && s.sz.length > 1 ? `<p class="meta ek-sez">${s.sz.map((c, i) => `S${i + 1}: ${c ? c + " odc." : "zapowiedziany"}`).join(" · ")}</p>` : ""}
       <h1>${esc(s.t)}</h1><p class="meta">${esc(sub.join(" · "))}</p>
-      <button type="button" class="ek-link" data-akcja="info">Opis, obsada i dostępność →</button></div></div>
+      <button type="button" class="ek-link" data-akcja="info">Opis, obsada i dostępność →</button>
+      <div data-plan-miejsce="${esc(s.id)}" data-ekran="1">${przyciskPlanu(s, true)}</div></div></div>
     <div class="ek-grid"><aside class="ek-side" id="ek-side">${boczny(s)}</aside><div class="ek-main" id="ek-main">${glowny(s)}</div></div>`;
 }
 function odswiez(caly){
@@ -977,18 +1072,621 @@ $("#ekran").addEventListener("change", e => {
   zapiszP(); odswiez(["od-s","do-s","od-e","do-e","od-nr","do-nr","start"].includes(el.dataset.zmiana));
 });
 
-// ---- przełączanie katalog ↔ ekran ----
+// ---- Mój plan (#plan) – tylko dla zalogowanych ----
+// Plan = lista wpisów (serial + zakres od–do + start + tempo) zapisana w Supabase (tabele plany, plan_pozycje).
+// Harmonogram liczymy tu, w przeglądarce; optymalizujemy wyłącznie subskrypcje, harmonogramu nie ruszamy.
+let KONTO = null, KONTO_GOTOWE = false;
+const PL = {plan:null, poz:[], ladowanie:false, blad:null, zapis:"", wynikTimer:null, wynik:null, zoom:"dni"};
+const PL_DOMYSLNE = {jakosc:0, audio:false, napisy:false, bezReklam:false, mam:[]};
+const KOLORY = ["#7F77DD", "#1D9E75", "#D85A30", "#D4537E", "#378ADD", "#639922", "#BA7517", "#888780"];
+
+const DB = {
+  async plan(){
+    const sb = KONTO.sb;
+    let {data, error} = await sb.from("plany").select("*").order("utworzono", {ascending:true}).limit(1);
+    if (error) throw error;
+    if (!data || !data.length) {
+      ({data, error} = await sb.from("plany").insert({nazwa:"Mój plan"}).select());
+      if (error) throw error;
+    }
+    return data[0];
+  },
+  async pozycje(planId){
+    const {data, error} = await KONTO.sb.from("plan_pozycje").select("*").eq("plan_id", planId).order("kolejnosc", {ascending:true});
+    if (error) throw error;
+    return data || [];
+  },
+  async dodaj(wiersz){
+    const {data, error} = await KONTO.sb.from("plan_pozycje").insert(wiersz).select();
+    if (error) throw error;
+    return data[0];
+  },
+  async zmien(id, pola){
+    const {error} = await KONTO.sb.from("plan_pozycje").update(pola).eq("id", id);
+    if (error) throw error;
+  },
+  async usun(id){
+    const {error} = await KONTO.sb.from("plan_pozycje").delete().eq("id", id);
+    if (error) throw error;
+  },
+  async ustawienia(planId, u){
+    const {error} = await KONTO.sb.from("plany").update({ustawienia:u, zmieniono:new Date().toISOString()}).eq("id", planId);
+    if (error) throw error;
+  },
+};
+
+async function wczytajPlan(){
+  if (!KONTO || PL.plan || PL.ladowanie) return;
+  PL.ladowanie = true; PL.blad = null;
+  try { PL.plan = await DB.plan(); PL.poz = await DB.pozycje(PL.plan.id); }
+  catch (e) { PL.blad = (e && e.message) || String(e); }
+  PL.ladowanie = false;
+}
+const ustawieniaPlanu = () => ({...PL_DOMYSLNE, ...((PL.plan && PL.plan.ustawienia) || {})});
+
+// zapis zmian wpisu: model od razu, baza po chwili (zmiany z jednej serii kliknięć idą jednym zapytaniem)
+const doZapisu = {};
+function zapiszPoz(p, pola){
+  Object.assign(p, pola);
+  doZapisu[p.id] = {...(doZapisu[p.id] || {}), ...pola};
+  clearTimeout(zapiszPoz.t);
+  zapiszPoz.t = setTimeout(async () => {
+    const paczka = Object.entries(doZapisu); Object.keys(doZapisu).forEach(k => delete doZapisu[k]);
+    try { await Promise.all(paczka.map(([id, pola]) => DB.zmien(id, pola))); PL.zapis = "Zapisano"; }
+    catch (e) { PL.zapis = "Nie udało się zapisać zmian – sprawdź połączenie"; }
+    const el = $("#pl-zapis"); if (el) el.textContent = PL.zapis;
+  }, 400);
+}
+
+// sezon/odcinek ↔ indeks na liście odcinków serialu
+const sezNr = o => o.s || 1;
+function idxOd(L, sez, odc){
+  const i = L.findIndex(x => sezNr(x) === sez && x.e === odc);
+  if (i >= 0) return i;
+  const j = L.findIndex(x => sezNr(x) >= sez);            // odcinek zniknął z danych – najbliższy dalszy
+  return j < 0 ? L.length : j;
+}
+function idxDo(L, sez, odc){
+  const i = L.findIndex(x => sezNr(x) === sez && x.e === odc);
+  if (i >= 0) return i;
+  let j = -1; L.forEach((x, k) => { if (sezNr(x) < sez || (sezNr(x) === sez && x.e < odc)) j = k; });
+  return j;
+}
+const doPol = (o, pref) => ({[pref + "_sezon"]:sezNr(o), [pref + "_odcinek"]:o.e});
+
+// ---- harmonogram całego planu ----
+// Wpis bez własnej daty startu siada na pierwszym wolnym miejscu: po ostatnim odcinku dotychczasowych wpisów.
+// Gdy poprzedni wpis ma to samo tempo i jego ostatni blok nie jest pełny, nowy serial ten blok dopełnia.
+// Kolejne części tego samego serialu nie mogą się nakładać ani zaczynać przed końcem poprzedniej.
+function harmonogramPlanu(){
+  const wyn = [], czesci = {};
+  let ost = null;
+  const nrCzesci = {};
+  PL.poz.forEach((p, i) => {
+    const s = byId[p.serial_id];
+    if (!s) { wyn.push({p, i, brak:true}); return; }
+    nrCzesci[s.id] = (nrCzesci[s.id] || 0) + 1;
+    const L = odcinki(s), N = L.length, uwagi = [];
+    const poprz = czesci[s.id];
+    let od = Math.min(idxOd(L, p.od_sezon, p.od_odcinek), N);
+    if (poprz && poprz.n && od <= poprz.od + poprz.n - 1) { od = poprz.od + poprz.n; uwagi.push("zakres zaczyna się po poprzedniej części"); }
+    const k = Math.max(1, p.sesja || 1), profil = p.profil || "binging";
+    let start, wolne0 = null;
+    const auto = !p.start;
+    if (!auto) start = zInput(p.start) || dzis();
+    else if (!ost) start = dzis();
+    else if (ost.profil === profil && ost.k === k && ost.ostBlok.uzyte < ost.ostBlok.poj) { start = ost.ostBlok.od; wolne0 = ost.ostBlok.poj - ost.ostBlok.uzyte; }
+    else start = plusDni(ost.ostBlok.do, 1);
+    if (poprz && poprz.n && start <= poprz.koniec) {
+      start = plusDni(poprz.ostBlok.do, 1); wolne0 = null;
+      if (!auto) uwagi.push(`start przesunięty na ${fd(start)} – po poprzedniej części`);
+    }
+    const B = bloki(start, profil, k, wolne0);
+    const reszta = L.slice(od);
+    const u = reszta.findIndex(o => o.pr === "?");
+    const maxN = u < 0 ? reszta.length : u;
+    const autoN = maxN ? Math.min(domyslnaLiczba(reszta, B), maxN) : 0;
+    let n = autoN;
+    if (p.do_sezon != null) n = Math.min(Math.max(1, idxDo(L, p.do_sezon, p.do_odcinek) - od + 1), maxN);
+    const plan = n > 0 ? zaplanuj(reszta.slice(0, n), B) : [];
+    n = plan.length;
+    const rec = {p, i, s, L, N, od, n, autoN, maxN, kolejne:maxN - n, nieznane:reszta.length - maxN,
+                 B, start, auto, profil, k, plan, uwagi, czesc:nrCzesci[s.id], kolor:null};
+    if (n) {
+      const j = plan[n - 1].blok, b = B.blok(j);
+      rec.koniec = plan[n - 1].data;
+      rec.ostBlok = {od:b.od, do:b.do, poj:b.sloty.length, uzyte:plan.filter(x => x.blok === j).length};
+      rec.poczatek = plan[0].data;
+      czesci[s.id] = rec;
+      if (!ost || rec.ostBlok.do >= ost.ostBlok.do) ost = rec;
+    }
+    wyn.push(rec);
+  });
+  // kolor = serial (wszystkie części jednego serialu w tym samym kolorze i wierszu)
+  const kol = {}; let c = 0;
+  wyn.forEach(r => { if (r.s && !(r.s.id in kol)) kol[r.s.id] = KOLORY[c++ % KOLORY.length]; if (r.s) r.kolor = kol[r.s.id]; });
+  return wyn;
+}
+
+// ---- najtańsze subskrypcje dla ustalonego harmonogramu ----
+function opcjeWpisu(r, U){
+  const out = [], odrzucone = [];
+  for (const d of r.s.d.filter(d => d.ty === "subscription" || d.ty === "free")) {
+    const audio = stanJez(d.a), napisy = stanJez(d.n, d.cc);
+    if ((U.audio || U.napisy) && !((U.audio && audio === "tak") || (U.napisy && napisy === "tak"))) {
+      odrzucone.push({sv:d.s, powod:"wersja językowa"}); continue;
+    }
+    if (d.wy && new Date(d.wy * 1000) < r.ostBlok.do) { odrzucone.push({sv:d.s, powod:"znika", data:new Date(d.wy * 1000)}); continue; }
+    out.push({sv:d.s, d, zero:d.ty === "free" || U.mam.includes(d.s)});
+  }
+  return {out, odrzucone};
+}
+// ile cykli od dnia „kotwicy” trzeba, żeby objąć dzień „koniec”
+function cykliDo(kotwica, koniec, mies){ let c = 1; while (plusMies(kotwica, c * mies) <= koniec) c++; return c; }
+// Okresy subskrypcji jednej platformy: przy przerwie między serialami wybieramy taniej – trzymać czy wrócić później.
+function okresy(przedzialy, mies){
+  const wyn = []; let akt = null;
+  for (const pr of przedzialy) {
+    if (!akt) { akt = {kotwica:pr.od, cykle:cykliDo(pr.od, pr.do, mies), wpisy:[pr.r]}; continue; }
+    const oplaconeDo = plusDni(plusMies(akt.kotwica, akt.cykle * mies), -1);
+    if (pr.od <= oplaconeDo) { akt.cykle = Math.max(akt.cykle, cykliDo(akt.kotwica, pr.do, mies)); akt.wpisy.push(pr.r); continue; }
+    const trzymaj = cykliDo(akt.kotwica, pr.do, mies) - akt.cykle;
+    const wroc = cykliDo(pr.od, pr.do, mies);
+    if (trzymaj <= wroc) { akt.cykle += trzymaj; akt.wpisy.push(pr.r); }
+    else { wyn.push(akt); akt = {kotwica:pr.od, cykle:wroc, wpisy:[pr.r]}; }
+  }
+  if (akt) wyn.push(akt);
+  return wyn.map(o => ({...o, od:o.kotwica, do:plusDni(plusMies(o.kotwica, o.cykle * mies), -1)}));
+}
+function kosztPlatformy(sv, recs, opcje, U, pamiec){
+  const klucz = sv + "|" + recs.map(r => r.i).sort((a, b) => a - b).join(",");
+  if (klucz in pamiec) return pamiec[klucz];
+  const przedzialy = recs.map(r => ({od:r.poczatek, do:r.koniec, r})).sort((a, b) => a.od - b.od);
+  let naj = null;
+  if (opcje.every(o => o.zero)) naj = {sv, zero:true, total:0, okresy:okresy(przedzialy, 1).map(o => ({...o, koszt:0})), mies:1};
+  else {
+    for (const p of cenyPlanow.filter(p => p.platform === PLAN_SV[sv])) {
+      const ok = opcje.every(o => {
+        if (U.bezReklam && p.ads) return false;
+        if (!U.jakosc) return true;
+        const sr = QR[o.d.q]; return !!sr && Math.min(sr, QP[p.quality] || 1) >= U.jakosc;
+      });
+      if (!ok) continue;
+      for (const [mies, cena] of [[1, p.monthly], [12, p.yearly]]) {
+        if (!cena) continue;
+        const ok2 = okresy(przedzialy, mies);
+        const total = ok2.reduce((a, o) => a + o.cykle * cena, 0);
+        if (!naj || total < naj.total - 1e-9) naj = {sv, p, mies, cena, total, okresy:ok2.map(o => ({...o, koszt:o.cykle * cena}))};
+      }
+    }
+  }
+  return pamiec[klucz] = naj;                // null = żaden plan tej platformy nie spełnia wymagań
+}
+function optymalizuj(recs, U){
+  const aktywne = recs.filter(r => r.s && r.n);
+  const blokady = [], opcje = [];
+  for (const r of aktywne) {
+    const {out, odrzucone} = opcjeWpisu(r, U);
+    if (!out.length) {
+      const zn = odrzucone.filter(o => o.powod === "znika");
+      blokady.push({r, znika:zn.length ? zn.sort((a, b) => b.data - a.data)[0] : null,
+                    jezyk:odrzucone.some(o => o.powod === "wersja językowa"), bezPlatform:!odrzucone.length});
+    }
+    opcje.push(out);
+  }
+  if (blokady.length) return {blokady, warianty:[]};
+  if (!aktywne.length) return {blokady:[], warianty:[]};
+  const pamiec = {}, wyniki = [], LIMIT = 20000;
+  let kombinacji = 1; for (const o of opcje) kombinacji *= o.length;
+  const ocen = wybor => {
+    const grupy = {};
+    wybor.forEach((o, i) => { (grupy[o.sv] = grupy[o.sv] || {recs:[], opcje:[]}); grupy[o.sv].recs.push(aktywne[i]); grupy[o.sv].opcje.push(o); });
+    const platformy = [];
+    for (const [sv, g] of Object.entries(grupy)) {
+      const k = kosztPlatformy(sv, g.recs, g.opcje, U, pamiec);
+      if (!k) return null;
+      platformy.push(k);
+    }
+    return {total:platformy.reduce((a, k) => a + k.total, 0), platformy, wybor};
+  };
+  if (kombinacji <= LIMIT) {
+    const wybor = [];
+    const dfs = i => {
+      if (i === opcje.length) { const w = ocen(wybor.slice()); if (w) wyniki.push(w); return; }
+      for (const o of opcje[i]) { wybor.push(o); dfs(i + 1); wybor.pop(); }
+    };
+    dfs(0);
+  } else {
+    // bardzo dużo kombinacji: każdy wpis osobno na platformie, która sama w sobie wychodzi najtaniej
+    const wybor = opcje.map((o, i) => o.map(x => [x, kosztPlatformy(x.sv, [aktywne[i]], [x], U, pamiec)])
+      .filter(([, k]) => k).sort((a, b) => a[1].total - b[1].total)[0]?.[0]).filter(Boolean);
+    if (wybor.length === opcje.length) { const w = ocen(wybor); if (w) wyniki.push(w); }
+  }
+  // 3 najtańsze różne warianty (różne platformy albo plany)
+  const podpis = w => w.platformy.map(k => `${k.sv}:${k.p ? k.p.plan + "/" + k.mies : "0"}`).sort().join(" ");
+  const widziane = new Set(), warianty = [];
+  for (const w of wyniki.sort((a, b) => a.total - b.total)) {
+    const pp = podpis(w); if (widziane.has(pp)) continue;
+    widziane.add(pp); warianty.push(w); if (warianty.length === 3) break;
+  }
+  return {blokady:[], warianty, brakWyniku:!warianty.length, przyblizony:kombinacji > LIMIT};
+}
+
+// ---- widok planu ----
+function wyborPlanu(r, rodzaj, idx){
+  const L = r.L, o = L[idx]; if (!o) return "";
+  const id = esc(r.p.id), granica = r.od + r.maxN - 1;
+  if (!o.s) return `<input type="number" min="1" max="${L.length}" value="${idx + 1}" data-p="${id}" data-pole="${rodzaj}-nr" aria-label="${rodzaj === "od" ? "Od" : "Do"} odcinka">`;
+  const sezony = [...new Set(L.map(x => x.s))].map(sz => {
+    const ix = L.map((x, i) => [x, i]).filter(([x]) => x.s === sz).map(([, i]) => i);
+    const brak = ix.every(i => L[i].pr === "?" || (rodzaj === "do" && (i < r.od || i > granica)));
+    return `<option value="${sz}" ${sz === o.s ? "selected" : ""} ${brak ? "disabled" : ""}>S${sz} · ${ix.length} odc.${brak && ix.every(i => L[i].pr === "?") ? " · bez dat" : ""}</option>`;
+  }).join("");
+  const odc = L.map((x, i) => [x, i]).filter(([x]) => x.s === o.s).map(([x, i]) => {
+    const brak = x.pr === "?" || (rodzaj === "do" && (i < r.od || i > granica));
+    return `<option value="${i}" ${i === idx ? "selected" : ""} ${brak ? "disabled" : ""}>O${x.e}${x.pr === "?" ? " · bez daty" : x.pr ? " · " + fdk(x.pr) : ""}</option>`;
+  }).join("");
+  return `<select data-p="${id}" data-pole="${rodzaj}-s" aria-label="Sezon">${sezony}</select><select data-p="${id}" data-pole="${rodzaj}-e" aria-label="Odcinek">${odc}</select>`;
+}
+
+function kartaWpisu(r, ile){
+  const p = r.p, id = esc(p.id);
+  if (r.brak) return `<article class="pl-poz" data-id="${id}"><b>Serial niedostępny</b><p class="meta">Tego serialu nie ma już w katalogu.</p>
+    <button type="button" class="ek-link" data-akcja="pl-usun" data-p="${id}">Usuń z planu</button></article>`;
+  const s = r.s, sz = s.sz && s.sz.length > 1 ? s.sz.map((c, i) => `S${i + 1}: ${c || "zapowiedziany"}`).join(" · ") : "";
+  const lOdc = r.N, godz = s.rt ? Math.round(r.n * s.rt[0] / 60) : null;
+  const meta = [s.sz ? `${s.sz.filter(c => c > 0).length} ${odm(s.sz.filter(c => c > 0).length, "sezon", "sezony", "sezonów")}` : "", `${lOdc} odc.`,
+    s.rt ? `ok. ${s.rt[0]} min` : "", s.st === "e" ? "w emisji" : s.st === "k" ? "zakończony" : ""].filter(Boolean).join(" · ");
+  const ostatniaCzesc = !PL.poz.slice(r.i + 1).some(q => q.serial_id === p.serial_id);
+  const tempo = Object.entries(PROFILE).map(([k, v]) => `<option value="${k}" ${r.profil === k ? "selected" : ""}>${v.nazwa}</option>`).join("");
+  return `<article class="pl-poz" data-id="${id}" draggable="true" style="--kol:${r.kolor}">
+    <div class="pl-poz-hd">
+      <span class="pl-uchwyt" title="Przeciągnij, żeby zmienić kolejność" aria-hidden="true">⋮⋮</span>
+      <input class="pl-nr" type="number" min="1" max="${ile}" value="${r.i + 1}" data-p="${id}" data-pole="nr" aria-label="Pozycja w planie">
+      <div class="pl-tyt"><b>${esc(s.t)}</b>${r.czesc > 1 ? ` <span class="pl-czesc">część ${r.czesc}</span>` : ""}
+        <div class="meta">${esc(meta)}</div>${sz ? `<div class="meta pl-sz">${esc(sz)}</div>` : ""}</div>
+      <button type="button" class="pl-x" data-akcja="pl-usun" data-p="${id}" aria-label="Usuń z planu" title="Usuń z planu">×</button>
+    </div>
+    ${r.N ? `<div class="pl-pola">
+      <div class="ek-rg"><span>Od</span>${wyborPlanu(r, "od", Math.min(r.od, r.N - 1))}</div>
+      <div class="ek-rg"><span>Do</span>${r.n ? wyborPlanu(r, "do", r.od + r.n - 1) : '<span class="meta">brak odcinków do zaplanowania</span>'}</div>
+      <div class="pl-rz">
+        <label class="ek-field pl-start"><span>Start${r.auto ? " (auto)" : ""}</span><input type="date" value="${doInput(r.start)}" data-p="${id}" data-pole="start"></label>
+        ${r.auto ? "" : `<button type="button" class="ek-link" data-akcja="pl-auto" data-p="${id}">↺ automatycznie</button>`}
+      </div>
+      <div class="pl-rz">
+        <select data-p="${id}" data-pole="profil" aria-label="Tempo">${tempo}</select>
+        <div class="ek-step"><button type="button" data-akcja="pl-sesja" data-v="-1" data-p="${id}" aria-label="Mniej">−</button><b>${r.k}</b>
+          <button type="button" data-akcja="pl-sesja" data-v="1" data-p="${id}" aria-label="Więcej">+</button></div>
+        <span class="meta">odc. ${esc(PROFILE[r.profil].jedn)}</span>
+      </div>
+    </div>` : '<p class="meta">Brak danych o odcinkach tego serialu.</p>'}
+    <p class="meta pl-pods">${r.n ? `${r.n} odc. (${esc(etykieta(r.L[r.od]))} – ${esc(etykieta(r.L[r.od + r.n - 1]))})${godz ? `, ok. ${godz} h` : ""} · ${fd(r.poczatek)} – ${fd(r.koniec)}` : "Nic do obejrzenia w tym zakresie."}</p>
+    ${r.uwagi.map(u => `<p class="pl-uwaga">${esc(u)}</p>`).join("")}
+    ${r.nieznane > 0 ? `<p class="meta">${r.nieznane} odc. bez daty premiery – nie da się ich jeszcze zaplanować.</p>` : ""}
+    <div class="pl-akcje">
+      ${p.do_sezon == null && r.kolejne > 0 ? `<button type="button" class="ek-btn small" data-akcja="pl-kolejne" data-p="${id}">Zaplanuj kolejne odcinki (${r.kolejne})</button>` : ""}
+      ${p.do_sezon != null && r.n !== r.autoN ? `<button type="button" class="ek-link" data-akcja="pl-domyslny" data-p="${id}">Przywróć domyślny zakres</button>` : ""}
+      ${ostatniaCzesc && r.n && p.do_sezon != null && r.kolejne > 0 ? `<button type="button" class="ek-btn small light2" data-akcja="pl-wznow" data-p="${id}">Wznów oglądanie</button>` : ""}
+    </div>
+  </article>`;
+}
+
+function panelUstawienPlanu(){
+  const U = ustawieniaPlanu();
+  const q = [[0, "Dowolna"], [2, "Full HD"], [3, "4K"]].map(([v, t]) => `<button type="button" data-akcja="pl-jakosc" data-v="${v}" aria-pressed="${U.jakosc === v}">${t}</button>`).join("");
+  const mam = D.meta.serwisy.map(sv => `<label class="ek-chk"><input type="checkbox" data-pole="pl-mam" value="${esc(sv.id)}" ${U.mam.includes(sv.id) ? "checked" : ""}> ${esc(sv.nazwa)}</label>`).join("");
+  return `<details class="ek-card pl-ust"><summary>Wymagania dla całego planu</summary>
+    <h4>Wersja językowa</h4><div class="ek-chips">
+      <button type="button" class="chip" data-akcja="pl-jez" data-v="audio" aria-pressed="${U.audio}">Polskie audio</button>
+      <button type="button" class="chip" data-akcja="pl-jez" data-v="napisy" aria-pressed="${U.napisy}">Polskie napisy</button></div>
+    <h4>Minimalna jakość</h4><div class="ek-seg">${q}</div>
+    <label class="ek-chk"><input type="checkbox" data-pole="pl-reklamy" ${U.bezReklam ? "checked" : ""}> Tylko bez reklam</label>
+    <h4>Platformy, które już opłacam</h4><div class="pl-mam">${mam}</div>
+    <p class="ek-note">Ustawienia zapisują się na Twoim koncie.</p></details>`;
+}
+
+function panelWyniku(recs){
+  const w = PL.wynik;
+  if (!recs.some(r => r.n)) return `<div class="ek-hero"><h2>Dodaj seriale do planu</h2><p>Otwórz serial w katalogu i kliknij „Dodaj do planu”.</p></div>`;
+  if (!w) return `<div class="ek-hero"><p>Przeliczanie…</p></div>`;
+  if (w.blokady.length) {
+    return `<div class="ek-hero blok"><span class="ek-tag red">Nie da się policzyć kosztu</span>
+      ${w.blokady.map(b => `<p><b>${esc(b.r.s.t)}</b>${b.r.czesc > 1 ? ` (część ${b.r.czesc})` : ""}: ${b.znika
+        ? `znika z ${esc(svName(b.znika.sv))} ${fd(b.znika.data)}, a plan kończy się ${fd(b.r.koniec)}. Przyspiesz oglądanie, zacznij wcześniej albo skróć zakres.`
+        : b.jezyk ? "żadna platforma nie ma wybranej wersji językowej." : "nie jest dostępny w abonamencie na żadnej platformie."}</p>`).join("")}</div>`;
+  }
+  if (!w.warianty.length) return `<div class="ek-hero blok"><span class="ek-tag red">Brak pasującego zestawu</span><p>Żaden plan platform nie spełnia wymagań (jakość, reklamy). Poluzuj wymagania planu.</p></div>`;
+  const najl = w.warianty[0];
+  const blokPlatformy = k => {
+    const nazwa = `${svName(k.sv)}${k.p ? " · " + k.p.plan : k.zero ? " · bez opłat" : ""}`;
+    const ok = k.okresy.map(o => `<li>${fd(o.od)} – ${fd(o.do)} · ${k.zero ? "0 zł" : `${cykleTxt(o.cykle, k.mies)} × ${zl(k.cena)} = ${zl(o.koszt)}`}
+      ${k.zero ? "" : ` · <span class="pl-rez">zrezygnuj przed ${fd(plusDni(o.do, 1))}</span>`}</li>`).join("");
+    return `<div class="pl-plat">${avatar(k.sv)}<div><b>${esc(nazwa)}</b><ul>${ok}</ul></div><b class="pl-plat-c">${zl(k.total)}</b></div>`;
+  };
+  const inne = w.warianty.slice(1).map(v => `<div class="pl-inny"><b>+${zl(v.total - najl.total)}</b> · ${v.platformy.map(k => `${esc(svName(k.sv))}${k.p ? " " + esc(k.p.plan) + (k.mies === 12 ? " (rocznie)" : "") : ""}`).join(", ")} · razem ${zl(v.total)}</div>`).join("");
+  return `<div class="ek-hero">
+      <div class="ek-tags"><span class="ek-tag">Najtaniej dla Twojego planu</span><span id="pl-licz"></span></div>
+      <div class="ek-hero-body"><div><p>Cały plan obejrzysz za ok.</p><div class="ek-big">${zl(najl.total)}</div></div></div>
+      <div class="pl-plats">${najl.platformy.map(blokPlatformy).join("")}</div>
+      <div class="ek-hero-ft"><span>Szacunek na podstawie Twojego planu – ostateczne warunki określa platforma.</span>${w.przyblizony ? "<span>Bardzo dużo kombinacji – wynik przybliżony.</span>" : ""}</div>
+    </div>
+    ${inne ? `<details class="ek-card pl-warianty"><summary>Inne warianty (${w.warianty.length - 1})</summary>${inne}</details>` : ""}`;
+}
+
+// ---- kalendarz: dzień = kratka, wiersz na serial, pod spodem subskrypcje ----
+function kalendarzPlanu(recs){
+  const aktywne = recs.filter(r => r.n);
+  if (!aktywne.length) return "";
+  const D0 = new Date(Math.min(dzis(), ...aktywne.map(r => r.start)));
+  const caly = PL.zoom === "caly", LBL = window.innerWidth < 600 ? 110 : 170;
+  const w = PL.wynik && PL.wynik.warianty && PL.wynik.warianty[0];
+  const konce = aktywne.map(r => r.ostBlok.do).concat(w ? w.platformy.flatMap(k => k.okresy.map(o => o.do)) : []);
+  const blokady = PL.wynik && PL.wynik.blokady || [];
+  let DN = new Date(Math.max(...konce)); DN = plusDni(DN, 3);
+  let dni = Math.round((DN - D0) / DZIEN) + 1; const MAXD = caly ? 3700 : 1100, uciete = dni > MAXD; if (uciete) dni = MAXD;
+  const dostepne = Math.max(300, (($("#pl-kal") && $("#pl-kal").clientWidth) || 900) - LBL - 4);
+  const W = caly ? Math.min(24, dostepne / dni) : 24;
+  const x = d => Math.round((d - D0) / DZIEN) * W;
+  let tlo = "", glowa = "", dniH = "";
+  for (let i = 0; i < dni; i++) {
+    const d = plusDni(D0, i), wd = d.getDay();
+    if (!caly && (wd === 0 || wd === 6)) tlo += `<i class="kal-we" style="left:${i * W}px;width:${W}px"></i>`;
+    if (d.getDate() === 1 || i === 0) {
+      const ost = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(), ile = Math.min(ost - d.getDate() + 1, dni - i);
+      if (d.getMonth() % 2) tlo += `<i class="kal-mies" style="left:${i * W}px;width:${ile * W}px"></i>`;
+      const szer = ile * W;
+      const nazwa = szer > 110 ? d.toLocaleDateString("pl-PL", {month:"long", year:"numeric"})
+        : szer > 34 ? d.toLocaleDateString("pl-PL", {month:"short"}) + (d.getMonth() === 0 || i === 0 ? " " + String(d.getFullYear()).slice(2) : "") : "";
+      glowa += `<span class="kal-m" style="left:${i * W}px;max-width:${szer}px">${nazwa.charAt(0).toUpperCase() + nazwa.slice(1)}</span>`;
+      if (i) tlo += `<i class="kal-gr" style="left:${i * W}px"></i>`;
+    }
+    if (!caly) dniH += `<span class="kal-d${wd === 0 || wd === 6 ? " we" : ""}" style="left:${i * W}px">${d.getDate()}</span>`;
+  }
+  tlo += `<i class="kal-dzis" style="left:${x(dzis()) + W / 2}px" title="Dziś"></i>`;
+  // wiersze seriali (części jednego serialu w jednym wierszu)
+  const wiersze = []; const poId = {};
+  aktywne.forEach(r => { if (!(r.s.id in poId)) { poId[r.s.id] = wiersze.length; wiersze.push({s:r.s, kolor:r.kolor, recs:[]}); } wiersze[poId[r.s.id]].recs.push(r); });
+  const wierszSerialu = ws => {
+    let el = "";
+    for (const r of ws.recs) {
+      if (caly) {
+        const tytul = `${ws.s.t}${r.czesc > 1 ? " (część " + r.czesc + ")" : ""}: ${etykieta(r.L[r.od])} – ${etykieta(r.L[r.od + r.n - 1])}, ${fd(r.poczatek)} – ${fd(r.koniec)}`;
+        el += `<i class="kal-tyg" style="left:${x(r.poczatek)}px;width:${Math.max(3, x(r.ostBlok.do) - x(r.poczatek) + W)}px;background:${ws.kolor}" title="${esc(tytul)}">${x(r.ostBlok.do) - x(r.poczatek) > 60 ? r.n + " odc." : ""}</i>`;
+        const blc = blokady.find(b => b.r === r && b.znika);
+        if (blc) el += `<i class="kal-x" style="left:${x(plusDni(blc.znika.data, 1))}px;width:${Math.max(3, x(r.ostBlok.do) - x(blc.znika.data))}px" title="${esc(`Znika z ${svName(blc.znika.sv)} ${fd(blc.znika.data)}`)}"></i>`;
+        continue;
+      }
+      const uzyte = {};
+      r.plan.forEach((it, i) => { (uzyte[it.blok] = uzyte[it.blok] || []).push(r.od + i); });
+      const j0 = r.plan[0].blok, j1 = r.plan[r.plan.length - 1].blok;
+      for (let j = j0; j <= j1; j++) {
+        const b = r.B.blok(j), odc = uzyte[j];
+        if (r.profil === "weekly") {
+          const tytul = odc ? `${ws.s.t}: ${odc.map(i => etykieta(r.L[i])).join(", ")} (tydzień ${fdk(b.od)}–${fdk(b.do)})` : `Czekasz na premierę (${fdk(b.od)}–${fdk(b.do)})`;
+          el += `<i class="${odc ? "kal-tyg" : "kal-czek"}" style="left:${x(b.od) + 2}px;width:${7 * W - 4}px${odc ? ";background:" + ws.kolor : ""}" title="${esc(tytul)}">${odc ? odc.length + " odc." : ""}</i>`;
+        } else {
+          const dniBloku = [...new Set(b.sloty.map(d => +d))].map(t => new Date(t));
+          for (const d of dniBloku) {
+            const tego = r.plan.map((it, i) => [it, i]).filter(([it]) => +it.data === +d).map(([, i]) => r.od + i);
+            const tytul = tego.length ? `${ws.s.t}: ${tego.map(i => etykieta(r.L[i])).join(", ")} (${fd(d)})` : `Czekasz na premierę (${fd(d)})`;
+            el += `<i class="${tego.length ? "kal-dz" : "kal-czek"}" style="left:${x(d) + 2}px;width:${W - 4}px${tego.length ? ";background:" + ws.kolor : ""}" title="${esc(tytul)}">${tego.length > 1 ? tego.length : ""}</i>`;
+          }
+        }
+      }
+      const bl = blokady.find(b => b.r === r && b.znika);
+      if (bl) el += `<i class="kal-x" style="left:${x(plusDni(bl.znika.data, 1))}px;width:${Math.max(W, x(r.ostBlok.do) - x(bl.znika.data))}px" title="${esc(`Znika z ${svName(bl.znika.sv)} ${fd(bl.znika.data)}`)}"></i>`;
+    }
+    return `<div class="kal-r"><div class="kal-l" title="${esc(ws.s.t)}"><i style="background:${ws.kolor}"></i>${esc(ws.s.t)}</div><div class="kal-t">${el}</div></div>`;
+  };
+  const wierszPlatformy = k => {
+    let el = "";
+    for (const o of k.okresy) {
+      const etyk = `${svName(k.sv)}${k.p ? " · " + k.p.plan : ""} · ${k.zero ? "0 zł" : cykleTxt(o.cykle, k.mies) + " · " + zl(o.koszt)}`;
+      const sz = x(o.do) - x(o.od) + W;
+      el += `<i class="kal-sub" style="left:${x(o.od)}px;width:${Math.max(3, sz - 1)}px" title="${esc(etyk + ` (${fd(o.od)} – ${fd(o.do)})`)}">${sz > 80 ? esc(etyk) : ""}</i>`;
+      // tydzień oglądania wychodzi poza koniec subskrypcji – ostrzeżenie (koszt liczymy wg początku tygodnia)
+      for (const r of o.wpisy) if (r.ostBlok.do > o.do && r.koniec <= o.do)
+        el += `<i class="kal-ost" style="left:${x(plusDni(o.do, 1))}px;width:${Math.max(3, x(r.ostBlok.do) - x(o.do))}px" title="Subskrypcja kończy się ${fd(o.do)}"></i>${caly ? "" : `<span class="kal-ost-t" style="left:${x(r.ostBlok.do) + W + 4}px">subskrypcja kończy się ${fdk(o.do)}</span>`}`;
+    }
+    return `<div class="kal-r sub"><div class="kal-l">${avatar(k.sv)} ${esc(svName(k.sv))}</div><div class="kal-t">${el}</div></div>`;
+  };
+  return `<div class="ek-card pl-kal" style="--lbl:${LBL}px"><div class="ek-card-hd"><h2>Kalendarz</h2>
+      <div class="ek-seg pl-zoom"><button type="button" data-akcja="pl-zoom" data-v="dni" aria-pressed="${!caly}">Dni</button><button type="button" data-akcja="pl-zoom" data-v="caly" aria-pressed="${caly}">Cały plan</button></div>
+      <span class="meta pl-leg"><i class="kal-dz l"></i> dzień oglądania <i class="kal-tyg l"></i> tydzień oglądania <i class="kal-czek l"></i> czekasz na premierę
+      <i class="kal-ost l"></i> po końcu subskrypcji <i class="kal-x l"></i> po zniknięciu z platformy</span></div>
+    <div class="kal-scroll"><div class="kal${caly ? " caly" : ""}" style="width:${dni * W + LBL}px">
+      <div class="kal-tlo" style="width:${dni * W}px">${tlo}</div>
+      <div class="kal-r gl"><div class="kal-l"></div><div class="kal-t">${glowa}</div></div>
+      ${caly ? "" : `<div class="kal-r dn"><div class="kal-l"></div><div class="kal-t">${dniH}</div></div>`}
+      ${wiersze.map(wierszSerialu).join("")}
+      ${w ? `<div class="kal-r sep"><div class="kal-l">Subskrypcje</div><div class="kal-t"></div></div>${w.platformy.map(wierszPlatformy).join("")}` : ""}
+    </div></div>
+    ${uciete ? `<p class="ek-note">Kalendarz pokazuje pierwsze ${caly ? "10 lat" : "3 lata"} planu.</p>` : ""}</div>`;
+}
+
+function ekranPlanu(){
+  const el = $("#planek");
+  if (!KONTO_GOTOWE) { el.innerHTML = '<p class="meta">Ładowanie…</p>'; return; }
+  if (!KONTO) {
+    el.innerHTML = `<a class="ek-back" href="#">← Wróć do katalogu</a><div class="ek-hero"><h2>Plan oglądania jest dla zalogowanych</h2>
+      <p>Zaloguj się, żeby zaplanować kilka seriali naraz i sprawdzić, ile zapłacisz za obejrzenie wszystkiego.</p>
+      ${typeof SUPABASE !== "undefined" && SUPABASE && location.protocol !== "file:" ? '<a class="ek-btn light" href="login.html">Zaloguj się</a>' : '<p>Logowanie działa tylko na stronie online.</p>'}</div>`;
+    return;
+  }
+  if (!PL.plan) {
+    el.innerHTML = PL.blad ? `<div class="ek-hero blok"><h2>Nie udało się wczytać planu</h2><p>${esc(PL.blad)}</p></div>` : '<p class="meta">Wczytywanie planu…</p>';
+    if (!PL.blad) wczytajPlan().then(ekranPlanu);
+    return;
+  }
+  const recs = harmonogramPlanu();
+  el.innerHTML = `<a class="ek-back" href="#">← Wróć do katalogu</a>
+    <div class="pl-hd"><h1>Mój plan oglądania</h1><span class="meta" id="pl-zapis">${esc(PL.zapis)}</span></div>
+    <div class="pl-grid">
+      <div class="pl-lista">${panelUstawienPlanu()}
+        ${recs.map(r => kartaWpisu(r, recs.length)).join("") || '<p class="meta">Plan jest pusty.</p>'}</div>
+      <div class="pl-prawa"><div id="pl-wynik">${panelWyniku(recs)}</div><div id="pl-kal">${kalendarzPlanu(recs)}</div></div>
+    </div>`;
+  przeliczWynik(recs);
+}
+// koszt liczymy chwilę po ostatniej zmianie; harmonogram i lista odświeżają się od razu
+function przeliczWynik(recs){
+  clearTimeout(PL.wynikTimer);
+  const licz = $("#pl-licz"); if (licz) licz.textContent = "przeliczanie…";
+  PL.wynikTimer = setTimeout(() => {
+    PL.wynik = optymalizuj(recs, ustawieniaPlanu());
+    const w = $("#pl-wynik"), k = $("#pl-kal");
+    if (w) w.innerHTML = panelWyniku(recs);
+    if (k) k.innerHTML = kalendarzPlanu(recs);
+  }, 500);
+}
+function odswiezPlan(){ const sc = window.scrollY; ekranPlanu(); window.scrollTo(0, sc); }
+
+// ---- akcje na ekranie planu ----
+$("#planek").addEventListener("click", async e => {
+  const b = e.target.closest("[data-akcja]"); if (!b) return;
+  const p = PL.poz.find(q => q.id === b.dataset.p), U = ustawieniaPlanu();
+  const rec = () => harmonogramPlanu().find(r => r.p === p);
+  switch (b.dataset.akcja) {
+    case "pl-usun":
+      if (!confirm("Usunąć ten serial z planu?")) return;
+      PL.poz = PL.poz.filter(q => q !== p); odswiezPlan();
+      try { await DB.usun(p.id); } catch (er) { PL.zapis = "Nie udało się usunąć – odśwież stronę"; }
+      zapiszKolejnosc(); return;
+    case "pl-auto": zapiszPoz(p, {start:null}); break;
+    case "pl-sesja": zapiszPoz(p, {sesja:Math.min(30, Math.max(1, (p.sesja || 1) + Number(b.dataset.v)))}); break;
+    case "pl-kolejne": { const r = rec(); zapiszPoz(p, doPol(r.L[r.od + r.maxN - 1], "do")); break; }
+    case "pl-domyslny": zapiszPoz(p, {do_sezon:null, do_odcinek:null}); break;
+    case "pl-wznow": {
+      const r = rec(), nast = r.L[r.od + r.n];
+      const wiersz = {plan_id:PL.plan.id, serial_id:p.serial_id, kolejnosc:PL.poz.length, ...doPol(nast, "od"),
+                      profil:p.profil, sesja:p.sesja};
+      try { PL.poz.push(await DB.dodaj(wiersz)); } catch (er) { alert("Nie udało się dodać: " + er.message); }
+      break;
+    }
+    case "pl-jez": PL.plan.ustawienia = {...U, [b.dataset.v]:!U[b.dataset.v]}; zapiszUstawienia(); break;
+    case "pl-jakosc": PL.plan.ustawienia = {...U, jakosc:Number(b.dataset.v)}; zapiszUstawienia(); break;
+    case "pl-zoom": PL.zoom = b.dataset.v; { const k = $("#pl-kal"); if (k) k.innerHTML = kalendarzPlanu(harmonogramPlanu()); } return;
+    default: return;
+  }
+  odswiezPlan();
+});
+$("#planek").addEventListener("change", e => {
+  const el = e.target.closest("[data-pole]"); if (!el) return;
+  const pole = el.dataset.pole, U = ustawieniaPlanu();
+  if (pole === "pl-mam") { PL.plan.ustawienia = {...U, mam:el.checked ? [...new Set([...U.mam, el.value])] : U.mam.filter(x => x !== el.value)}; zapiszUstawienia(); odswiezPlan(); return; }
+  if (pole === "pl-reklamy") { PL.plan.ustawienia = {...U, bezReklam:el.checked}; zapiszUstawienia(); odswiezPlan(); return; }
+  const p = PL.poz.find(q => q.id === el.dataset.p); if (!p) return;
+  const r = harmonogramPlanu().find(x => x.p === p), L = r.L;
+  switch (pole) {
+    case "od-s": { const i = L.findIndex(x => sezNr(x) === Number(el.value)); zapiszPoz(p, doPol(L[i], "od")); break; }
+    case "od-e": zapiszPoz(p, doPol(L[Number(el.value)], "od")); break;
+    case "od-nr": zapiszPoz(p, doPol(L[Math.min(L.length - 1, Math.max(0, Number(el.value) - 1))], "od")); break;
+    case "do-s": {
+      const sz = Number(el.value); let i = -1;
+      L.forEach((x, k) => { if (sezNr(x) === sz && x.pr !== "?" && k <= r.od + r.maxN - 1) i = k; });
+      if (i >= 0) zapiszPoz(p, doPol(L[i], "do")); break;
+    }
+    case "do-e": zapiszPoz(p, doPol(L[Number(el.value)], "do")); break;
+    case "do-nr": zapiszPoz(p, doPol(L[Math.min(L.length - 1, Math.max(0, Number(el.value) - 1))], "do")); break;
+    case "start": zapiszPoz(p, {start:el.value || null}); break;
+    case "profil": zapiszPoz(p, {profil:el.value}); break;
+    case "nr": przesun(p, Number(el.value) - 1); return;
+  }
+  // „do” przed „od” → wracamy do domyślnego zakresu
+  if (p.do_sezon != null) { const r2 = harmonogramPlanu().find(x => x.p === p); if (idxDo(r2.L, p.do_sezon, p.do_odcinek) < r2.od) zapiszPoz(p, {do_sezon:null, do_odcinek:null}); }
+  odswiezPlan();
+});
+function zapiszUstawienia(){
+  clearTimeout(zapiszUstawienia.t);
+  zapiszUstawienia.t = setTimeout(() => DB.ustawienia(PL.plan.id, PL.plan.ustawienia).catch(() => { PL.zapis = "Nie udało się zapisać ustawień"; }), 400);
+}
+function przesun(p, gdzie){
+  const z = PL.poz.indexOf(p); gdzie = Math.min(PL.poz.length - 1, Math.max(0, gdzie));
+  if (z < 0 || z === gdzie) { odswiezPlan(); return; }
+  PL.poz.splice(z, 1); PL.poz.splice(gdzie, 0, p);
+  zapiszKolejnosc(); odswiezPlan();
+}
+function zapiszKolejnosc(){ PL.poz.forEach((q, i) => { if (q.kolejnosc !== i) zapiszPoz(q, {kolejnosc:i}); }); }
+// przeciąganie wpisów
+let ciagniety = null;
+$("#planek").addEventListener("dragstart", e => { const a = e.target.closest(".pl-poz"); if (!a) return; ciagniety = a.dataset.id; a.classList.add("ciag"); e.dataTransfer.effectAllowed = "move"; });
+$("#planek").addEventListener("dragend", e => { const a = e.target.closest(".pl-poz"); if (a) a.classList.remove("ciag"); });
+$("#planek").addEventListener("dragover", e => { if (ciagniety && e.target.closest(".pl-poz")) e.preventDefault(); });
+$("#planek").addEventListener("drop", e => {
+  const a = e.target.closest(".pl-poz"); if (!a || !ciagniety) return;
+  e.preventDefault();
+  const p = PL.poz.find(q => q.id === ciagniety), cel = PL.poz.findIndex(q => q.id === a.dataset.id);
+  ciagniety = null; if (p && cel >= 0) przesun(p, cel);
+});
+
+// ---- „Dodaj do planu” (ekran oglądania i okno serialu) ----
+function przyciskPlanu(s, zEkranu){
+  if (KONTO_GOTOWE && !KONTO) return typeof SUPABASE !== "undefined" && SUPABASE && location.protocol !== "file:"
+    ? `<a class="pl-dodaj secondary" href="login.html">Zaloguj się, żeby planować</a>` : "";
+  if (!KONTO) return "";
+  return `<button type="button" class="pl-dodaj" data-akcja="pl-dodaj" data-serial="${esc(s.id)}" data-ekran="${zEkranu ? 1 : ""}">+ Dodaj do planu</button>`;
+}
+async function dodajDoPlanu(s, zEkranu){
+  if (!PL.plan) await wczytajPlan();
+  if (!PL.plan) { alert("Nie udało się wczytać planu: " + (PL.blad || "")); return; }
+  if (PL.poz.some(q => q.serial_id === s.id)) { pokazOknoPlanu(s, true); return; }
+  const L = odcinki(s);
+  const wiersz = {plan_id:PL.plan.id, serial_id:s.id, kolejnosc:PL.poz.length, profil:P.profil, sesja:P.sesja[P.profil]};
+  if (zEkranu && L.length) {
+    Object.assign(wiersz, doPol(L[Math.min(E.od, L.length - 1)], "od"));
+    if (E.do != null) Object.assign(wiersz, doPol(L[Math.min(E.do, L.length - 1)], "do"));
+  }
+  try { PL.poz.push(await DB.dodaj(wiersz)); pokazOknoPlanu(s, false); }
+  catch (er) { alert("Nie udało się dodać do planu: " + er.message); }
+}
+function pokazOknoPlanu(s, juz){
+  const d = $("#pl-dlg");
+  d.innerHTML = `<div class="pl-okno"><h3>${juz ? `„${esc(s.t)}” jest już w Twoim planie` : `Dodano „${esc(s.t)}” do planu`}</h3>
+    <p class="meta">${juz ? "Żeby obejrzeć dalszą część później, użyj w planie przycisku „Wznów oglądanie”." : "Ustawisz tam start, tempo i zakres odcinków."}</p>
+    <div class="pl-okno-btn"><button type="button" class="ek-btn light2" data-akcja="pl-szukaj">Szukaj dalej</button>
+      <a class="ek-btn" href="#plan" data-akcja="pl-idz">Przejdź do planu</a></div></div>`;
+  if ($("#dlg").open) $("#dlg").close();
+  d.showModal();
+}
+$("#pl-dlg").addEventListener("click", e => {
+  const b = e.target.closest("[data-akcja]");
+  if (e.target === $("#pl-dlg") || (b && b.dataset.akcja === "pl-szukaj")) { $("#pl-dlg").close(); if (b) location.hash = ""; }
+  else if (b && b.dataset.akcja === "pl-idz") $("#pl-dlg").close();
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-akcja=pl-dodaj]"); if (!b) return;
+  const s = byId[b.dataset.serial]; if (s) dodajDoPlanu(s, !!b.dataset.ekran);
+});
+function odswiezPrzyciskiPlanu(){
+  document.querySelectorAll("[data-plan-miejsce]").forEach(m => { const s = byId[m.dataset.planMiejsce]; if (s) m.innerHTML = przyciskPlanu(s, m.dataset.ekran === "1"); });
+}
+document.addEventListener("cenflix-konto", e => {
+  const d = e.detail || {};
+  KONTO = d.user ? {sb:d.sb, user:d.user} : null; KONTO_GOTOWE = true;
+  PL.plan = null; PL.poz = []; PL.wynik = null; PL.blad = null;
+  odswiezPrzyciskiPlanu();
+  if (location.hash === "#plan") trasa();
+});
+
+// ---- przełączanie katalog ↔ ekran ↔ plan ----
 const TYTUL = document.title;
 let zakladka = "katalog", przewiniecie = 0;
 function trasa(){
   const m = location.hash.match(/^#serial\/(.+)$/);
   const s = m ? byId[decodeURIComponent(m[1])] : null;
-  const wEkranie = !$("#ekran").hidden;
-  if (s && !wEkranie) przewiniecie = window.scrollY;
+  const plan = location.hash === "#plan";
+  const wEkranie = !$("#ekran").hidden || !$("#planek").hidden;
+  if ((s || plan) && !wEkranie) przewiniecie = window.scrollY;
   $("#ekran").hidden = !s;
-  $("main").hidden = !!s; $(".tabs").hidden = !!s;
-  $("#filters").hidden = !!s || zakladka !== "katalog";
-  if (s) {
+  $("#planek").hidden = !plan;
+  $("main").hidden = !!s || plan; $(".tabs").hidden = !!s || plan;
+  $("#filters").hidden = !!s || plan || zakladka !== "katalog";
+  if (plan) {
+    if ($("#dlg").open) $("#dlg").close();
+    ekranPlanu(); window.scrollTo(0, 0);
+    document.title = "Mój plan oglądania";
+  } else if (s) {
     if ($("#dlg").open) $("#dlg").close();
     ekran(s); window.scrollTo(0, 0);
     document.title = `${s.t} – plan oglądania`;
@@ -1082,7 +1780,8 @@ const SUPABASE = /*__SUPABASE__*/null;
 (function(){
 "use strict";
 const box = document.getElementById("konto");
-if (!SUPABASE || location.protocol === "file:") return;
+const powiadom = (sb, user) => document.dispatchEvent(new CustomEvent("cenflix-konto", {detail:{sb, user}}));
+if (!SUPABASE || location.protocol === "file:") { powiadom(null, null); return; }
 
 function pokaz(sb, user){
   box.textContent = "";
@@ -1095,7 +1794,9 @@ function pokaz(sb, user){
     const wyloguj = document.createElement("button");
     wyloguj.type = "button"; wyloguj.textContent = "Wyloguj się";
     wyloguj.onclick = async () => { wyloguj.disabled = true; await sb.auth.signOut(); pokaz(sb, null); };
-    box.append(info, wyloguj);
+    const plan = document.createElement("a");
+    plan.href = "#plan"; plan.textContent = "Mój plan";
+    box.append(info, plan, wyloguj);
   } else {
     const a = document.createElement("a");
     a.href = "login.html"; a.textContent = "Zaloguj się";
@@ -1105,6 +1806,7 @@ function pokaz(sb, user){
     box.append(a, rejestracja);
   }
   box.hidden = false;
+  powiadom(sb, user);
 }
 
 const s = document.createElement("script");
@@ -1114,9 +1816,9 @@ s.onload = async () => {
     const sb = window.supabase.createClient(SUPABASE.url, SUPABASE.klucz);
     const { data } = await sb.auth.getSession();
     pokaz(sb, data.session && data.session.user);
-  } catch (e) { console.warn("Logowanie niedostępne:", e); }
+  } catch (e) { console.warn("Logowanie niedostępne:", e); powiadom(null, null); }
 };
-s.onerror = () => console.warn("Nie udało się wczytać biblioteki Supabase.");
+s.onerror = () => { console.warn("Nie udało się wczytać biblioteki Supabase."); powiadom(null, null); };
 document.head.appendChild(s);
 })();
 </script>
