@@ -4,24 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seriale w serwisach</title>
+<link rel="icon" href="./icon.png">
 <style>
+  /*Motywy*/
 :root{
-  --bg:#f6f5f2; --panel:#ffffff; --ink:#1b1b1f; --muted:#62626b; --line:#e3e1dc;
-  --accent:#d1462f; --accent-ink:#ffffff; --chip:#efede8; --ok:#1f7a4d; --warn:#a15c00;
-  --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.05);
+  --bg:#f7f7f5; --panel:#ffffff; --ink:#18181b; --muted:#69696f; --line:#e7e7e2;
+  --accent:#ffdd55ff; --accent-ink:#18181b; --chip:#efefe9; --ok:#1f7a4d; --warn:#946300;
+  --shadow:0 1px 2px rgba(24,24,27,.04),0 5px 18px rgba(24,24,27,.04);
+  color-scheme:light;
 }
+
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#121215; --panel:#1b1b20; --ink:#ededf0; --muted:#a0a0aa; --line:#2c2c33;
-    --accent:#ff6a4d; --accent-ink:#111; --chip:#26262d; --ok:#4cc38a; --warn:#f0a646;
-    --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.3);
+    --bg:#111114; --panel:#1a1a1f; --ink:#f4f4f5; --muted:#aaaab2; --line:#303036;
+    --accent:#ffdd55ff; --accent-ink:#18181b; --chip:#29292f; --ok:#69c796; --warn:#f0bd58;
+    --shadow:0 1px 2px rgba(0,0,0,.28),0 5px 18px rgba(0,0,0,.22);
+    color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#121215; --panel:#1b1b20; --ink:#ededf0; --muted:#a0a0aa; --line:#2c2c33;
-  --accent:#ff6a4d; --accent-ink:#111; --chip:#26262d; --ok:#4cc38a; --warn:#f0a646;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.3);
+  --bg:#111114; --panel:#1a1a1f; --ink:#f4f4f5; --muted:#aaaab2; --line:#303036;
+  --accent:#ffdd55ff; --accent-ink:#18181b; --chip:#29292f; --ok:#69c796; --warn:#f0bd58;
+  --shadow:0 1px 2px rgba(0,0,0,.28),0 5px 18px rgba(0,0,0,.22);
+  color-scheme:dark;
 }
+html[data-theme="light"]{color-scheme:light}
+
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -37,16 +45,34 @@ h1 span{color:var(--accent)}
 .tab{background:none;border:0;padding:10px 14px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
 .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
 .tab .n{font-size:12px;background:var(--chip);border-radius:10px;padding:1px 7px;margin-left:6px;color:var(--muted)}
-.filters{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line)}
+.filters{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+.filter-head{display:flex;align-items:center;margin-bottom:8px}
+.filters.compact .filter-head{margin-bottom:0}
+.filter-toggle{display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:7px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;font-weight:650}
+.filter-toggle:hover{border-color:var(--muted)}
+.hamburger{display:inline-flex;width:18px;height:14px;flex-direction:column;justify-content:space-between}
+.hamburger i{display:block;height:2px;width:100%;border-radius:2px;background:currentColor;transition:transform .18s ease,opacity .18s ease}
+.filters:not(.compact) .hamburger i:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.filters:not(.compact) .hamburger i:nth-child(2){opacity:0}
+.filters:not(.compact) .hamburger i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.filter-status{color:var(--muted);font-size:12.5px;font-weight:500}
+.filters.compact .filter-panel{display:none}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .row+.row{margin-top:8px}
 .search{flex:1 1 260px;min-width:0;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);max-width:100%}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:var(--panel);cursor:pointer;font-size:13.5px;user-select:none}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
 .count{color:var(--muted);font-size:13px;margin-left:auto}
 .theme{background:none;border:1px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer}
+.akcje{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.konto{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--muted)}
+.konto b{color:var(--ink)}
+.konto a,.konto button{font:inherit;font-size:13.5px;border-radius:10px;padding:7px 12px;cursor:pointer;text-decoration:none}
+.konto a{background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);font-weight:600}
+.konto a.secondary{background:none;color:var(--ink);border-color:var(--line);font-weight:500}
+.konto button{background:none;border:1px solid var(--line);color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:14px;padding:16px 0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;box-shadow:var(--shadow);text-align:left;padding:0}
 .card:hover{border-color:var(--muted)}
@@ -61,7 +87,6 @@ select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;backgrou
 .meta{color:var(--muted);font-size:12.5px}
 .svc{display:flex;gap:4px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
 .svc span{font-size:11.5px;padding:2px 7px;border-radius:6px;color:#fff;font-weight:600}
-.more{display:block;margin:6px auto 30px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
 .empty{padding:40px 0;text-align:center;color:var(--muted)}
 .list{padding:12px 0 30px}
 .day{font-weight:650;margin:18px 0 6px;font-size:14px;color:var(--muted)}
@@ -87,6 +112,209 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .opt{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
 .opt .hd{display:flex;align-items:center;gap:8px;font-weight:650}
 .opt .hd a{margin-left:auto;font-weight:500;font-size:13px;color:var(--accent)}
+.cost-hint{margin:0 0 6px;color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
+.ek-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding:14px 16px;border-radius:12px;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:700}
+.ek-cta small{font-weight:500;opacity:.85}
+#ekran{padding-top:18px;padding-bottom:30px}
+.ek-back{display:inline-block;color:var(--muted);text-decoration:none;font-size:14px;margin-bottom:14px}
+.ek-back:hover{color:var(--ink)}
+.ek-head{display:flex;gap:20px;align-items:flex-end;margin-bottom:22px}
+.ek-poster{width:96px;flex:none;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+.ek-poster .poster{font-size:20px}
+.ek-head h1{font-size:34px;line-height:1.1;margin:8px 0 6px;letter-spacing:-.02em}
+.ek-head .meta{font-size:14px;margin:0}
+.ek-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ek-chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px}
+.ek-link{background:none;border:0;padding:0;margin-top:6px;color:var(--accent);font:inherit;font-size:13.5px;cursor:pointer}
+.ek-grid{display:grid;grid-template-columns:280px 1fr;gap:20px;align-items:start}
+.ek-side{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.ek-side-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.ek-side-hd h2{font-size:18px;margin:0}
+.ek-side-hd .ek-link{margin:2px 0 0;font-size:12.5px}
+.ek-side h4{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:18px 0 8px}
+.ek-profs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ek-prof{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 9px;cursor:pointer;color:var(--ink);font:inherit}
+.ek-prof b{display:block;font-size:13.5px}
+.ek-prof small{color:var(--muted);font-size:11.5px}
+.ek-prof[aria-pressed="true"]{border:2px solid var(--accent);padding:7px 8px}
+.ek-row{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13.5px}
+.ek-step{display:flex;align-items:center;gap:10px}
+.ek-step button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:16px;cursor:pointer}
+.ek-note{color:var(--muted);font-size:12px;margin:6px 0 0}
+.ek-field{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin-bottom:6px;font-size:13px}
+.ek-field input{font:inherit;border:0;background:none;color:var(--ink);text-align:right;max-width:140px}
+.ek-nowrap{white-space:nowrap}
+.ek-field input[type=number]{width:56px;border-bottom:1px solid var(--line)}
+.ek-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ek-chips .chip{font:inherit;font-size:13px;color:var(--ink)}
+.ek-chips .chip[aria-pressed="true"]{color:var(--accent-ink)}
+.ek-seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.ek-seg button{flex:1;border:0;background:var(--panel);color:var(--ink);padding:8px 4px;font:inherit;font-size:13px;cursor:pointer}
+.ek-seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600}
+.ek-chk{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:5px 0;cursor:pointer}
+.ek-main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.ek-hero{background:#18181c;color:#f2f2f4;border:1px solid var(--line);border-radius:18px;padding:22px 24px}
+.ek-hero h2{margin:10px 0 6px;font-size:22px}
+.ek-hero p{margin:6px 0;color:#c9c9d0;font-size:14px}
+.ek-hero .ek-tags{font-size:12.5px;color:#b5b5bd}
+.ek-tag{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.ek-tag.ghost{background:none;border:1px solid #55555e;color:#e5e5ea;font-weight:500}
+.ek-mobile{display:none;cursor:pointer;font:inherit;font-size:12px}
+.ek-tag.small{font-size:11px;padding:2px 8px;display:inline-block;margin-top:6px}
+.ek-hero-body{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-top:14px}
+.ek-big{font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1;color:#fff}
+.ek-mies{font-size:18px;font-weight:600;letter-spacing:0;margin-left:8px;opacity:.85;white-space:nowrap}
+.ek-hero p.ek-suma{font-size:15px;color:#fff;margin-top:8px}
+.ek-suma b{font-size:18px}
+.ek-hero-plan{font-size:18px;font-weight:700;margin-top:10px;color:#fff}
+.ek-hero-ft{display:flex;flex-wrap:wrap;gap:6px 22px;border-top:1px solid #34343b;margin-top:16px;padding-top:12px;font-size:12.5px;color:#b5b5bd}
+.ek-hero-ft b{color:#fff}
+.ek-hero-ft a{color:#e5e5ea}
+.ek-off-c .meta a{color:var(--muted)}
+.ek-btn{display:inline-block;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700;font-size:14px;padding:10px 16px;border-radius:10px;white-space:nowrap}
+.ek-btn.light{background:#fff;color:#111}
+.ek-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
+.ek-card-hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ek-card h2,.ek-list-hd h2{font-size:19px;margin:0}
+.ek-break{background:var(--chip);border-radius:10px;padding:9px 12px;font-size:13.5px;margin:12px 0}
+.ek-cykle{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.ek-cykl{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.ek-cykl.last{border-color:var(--accent)}
+.ek-cykl.more{justify-content:center;color:var(--muted);font-size:13px}
+.ek-cykl-hd{display:flex;justify-content:space-between;font-size:14px}
+.ek-cykl small{color:var(--muted);font-size:12px}
+.ek-cykl small.ek-warn{color:var(--accent);font-weight:600}
+.ek-dots{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.ek-dots i{width:10px;height:10px;border-radius:3px;background:var(--accent)}
+.ek-dots em{font-style:normal;font-size:11.5px;color:var(--muted);margin-left:4px}
+.ek-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.ek-stats small{display:block;color:var(--muted);font-size:12px}
+.ek-stats b{font-size:16px}
+.ek-list-hd{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.ek-list-hd select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.ek-legend{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-top:-8px}
+.ek-pills{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.ek-pill{font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 8px}
+.ek-pill.ok{background:rgba(31,122,77,.13);color:var(--ok)}
+.ek-pill.no{background:var(--chip);color:var(--muted);text-decoration:line-through}
+.ek-pill.unk{border:1px dashed var(--warn);color:var(--warn)}
+.ek-off{display:grid;grid-template-columns:200px 1fr 190px;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow);font-size:13.5px}
+.ek-off.best{border:2px solid var(--accent);padding:15px 17px}
+.ek-off-a{display:flex;gap:10px;align-items:flex-start}
+.ek-av{width:34px;height:34px;border-radius:9px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.ek-off-c{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.ek-price{font-size:24px;font-weight:800}
+#planek{padding-top:18px;padding-bottom:30px}
+.pl-hd{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.pl-hd h1{font-size:30px;margin:0;letter-spacing:-.02em}
+.pl-grid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:20px;align-items:start}
+.pl-lista,.pl-prawa{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pl-poz{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--kol,var(--line));border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);font-size:13.5px}
+.pl-poz.ciag{opacity:.45}
+.pl-poz-hd{display:flex;gap:8px;align-items:flex-start}
+.pl-uchwyt{cursor:grab;color:var(--muted);letter-spacing:-3px;padding-top:4px;user-select:none}
+.pl-nr{width:42px;font:inherit;font-size:13px;padding:3px 4px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);text-align:center}
+.pl-tyt{flex:1;min-width:0}
+.pl-tyt b{font-size:15px}
+.pl-czesc{font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:var(--muted)}
+.pl-sz{font-size:11.5px;margin-top:2px}
+.pl-x{border:0;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;padding:0 2px}
+.pl-pola{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.pl-rz{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pl-rz select{font:inherit;font-size:13px;padding:6px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.pl-start{flex:1;margin:0}
+.pl-pods{margin:8px 0 0}
+.pl-uwaga{margin:6px 0 0;color:var(--warn);font-size:12.5px;font-weight:600}
+.pl-akcje{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.pl-akcje:empty{display:none}
+.ek-btn.light2{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.pl-ust summary,.pl-warianty summary{cursor:pointer;font-weight:700}
+.pl-ust h4{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:14px 0 6px}
+.pl-mam{display:grid;grid-template-columns:1fr 1fr}
+.pl-plats{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.pl-plat{display:flex;gap:10px;align-items:flex-start;border-top:1px solid #34343b;padding-top:10px}
+.pl-plat div{flex:1}
+.pl-plat ul{margin:4px 0 0;padding-left:18px;color:#c9c9d0;font-size:13px}
+.pl-plat-c{font-size:17px;color:#fff}
+.pl-rez{color:#ffd27a}
+.pl-inny{padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.pl-inny:first-of-type{margin-top:8px}
+.pl-dodaj{display:inline-block;margin-top:8px;font:inherit;font-size:13.5px;font-weight:700;padding:8px 14px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none}
+.pl-dodaj.secondary{background:none;color:var(--ink);border:1px solid var(--line);font-weight:500}
+#pl-dlg{border:0;border-radius:16px;padding:0;max-width:420px;width:calc(100% - 32px);background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
+#pl-dlg::backdrop{background:rgba(0,0,0,.45)}
+.pl-okno{padding:22px}
+.pl-okno h3{margin:0 0 6px;font-size:18px}
+.pl-okno-btn{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.pl-okno-btn .ek-btn{font-size:14px;cursor:pointer}
+/* kalendarz */
+.pl-kal{padding:16px 0 12px}
+.pl-kal .ek-card-hd{padding:0 18px 10px}
+.pl-leg{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12px}
+.pl-leg i{display:inline-block;width:16px;height:10px;position:static;border-radius:2px;vertical-align:-1px}
+.kal-scroll{overflow-x:auto;border-top:1px solid var(--line)}
+.kal{position:relative;padding-bottom:6px}
+.kal-tlo{position:absolute;left:var(--lbl,170px);top:0;bottom:0;background-image:repeating-linear-gradient(to right,transparent 0 23px,var(--line) 23px 24px);pointer-events:none}
+.kal-tlo i{position:absolute;top:0;bottom:0}
+.kal-we{background:rgba(127,127,127,.07)}
+.kal-mies{background:rgba(127,127,127,.06)}
+.kal-gr{width:0;border-left:2px solid var(--muted);opacity:.5}
+.kal-dzis{width:0;border-left:2px solid #c62828}
+.kal-r{display:flex;position:relative;min-height:30px;border-bottom:1px solid var(--line)}
+.kal-r.gl,.kal-r.dn{min-height:22px;border-bottom:0}
+.kal-r.dn{border-bottom:1px solid var(--line)}
+.kal-r.sep{min-height:24px;border-bottom:2px solid var(--line)}
+.kal-r.sep .kal-l{font-weight:700;color:var(--ink)}
+.kal-l{position:sticky;left:0;z-index:2;width:var(--lbl,170px);box-sizing:border-box;flex:none;background:var(--panel);padding:6px 10px;font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px;border-right:1px solid var(--line)}
+.kal-l>i{width:10px;height:10px;border-radius:3px;flex:none}
+.kal-l .ek-av{width:20px;height:20px;font-size:11px;border-radius:5px}
+.kal-t{position:relative;flex:1}
+.kal-t>i,.kal-t>span{position:absolute;top:5px;height:20px;border-radius:4px;font-style:normal;font-size:11px;line-height:20px;white-space:nowrap;overflow:hidden}
+.kal-m{top:3px!important;font-size:12px!important;font-weight:700;padding-left:4px;color:var(--ink)}
+.kal-d{width:24px;text-align:center;top:1px!important;color:var(--muted)}
+.kal-d.we{color:var(--ink);font-weight:600}
+.kal-dz{color:#fff;text-align:center;font-weight:700}
+.kal-tyg{color:#fff;padding-left:6px;font-weight:600}
+.kal-czek{border:1.5px dashed var(--muted);opacity:.6;box-sizing:border-box}
+.kal-x{background:repeating-linear-gradient(45deg,#e24b4a 0 3px,transparent 3px 7px);border:1px solid #e24b4a;box-sizing:border-box}
+.kal-ost{background:repeating-linear-gradient(45deg,#ef9f27 0 3px,transparent 3px 7px);border:1px solid #ef9f27;box-sizing:border-box}
+.kal-ost-t{color:var(--warn);font-weight:600;height:auto!important}
+.kal.caly .kal-tlo{background-image:none}
+.kal.caly .kal-t>i{border-radius:2px}
+.kal.tyg .kal-gr{border-left-width:1px}
+.pl-zoom{margin:0;flex:none}
+.pl-zoom button{padding:5px 12px;white-space:nowrap}
+.pl-ust summary,.pl-warianty summary{color:var(--ink)}
+.kal-sub{background:var(--chip);border:1px solid var(--line);color:var(--ink);padding-left:8px;box-sizing:border-box}
+.pl-leg .kal-dz{background:#7F77DD}.pl-leg .kal-tyg{background:#1D9E75;width:28px}
+@media (max-width:980px){.pl-grid{grid-template-columns:1fr}.pl-prawa{order:-1}}
+.ek-why.red{color:#c62828}
+.ek-hero.blok{border:2px solid #c62828}
+.ek-tag.red{background:#c62828;color:#fff}
+.ek-chip.live{border-color:var(--ok);color:var(--ok)}
+.ek-sez{margin:6px 0 0;font-size:12.5px}
+.ek-range{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.ek-rg{display:flex;align-items:center;gap:6px;font-size:13px}
+.ek-rg>span{width:22px;color:var(--muted)}
+.ek-rg select,.ek-rg input{font:inherit;font-size:13px;padding:6px 4px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);min-width:0;flex:1 1 0}
+.ek-btn.small{font-size:13px;padding:8px 12px;margin-top:6px;border:0;cursor:pointer}
+.ek-why{color:var(--warn);font-weight:600;margin-top:4px}
+.ek-nie summary{cursor:pointer;font-weight:700}
+.ek-nie .ek-off{margin-top:10px;box-shadow:none}
+.ek-nocena{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:13.5px}
+.ek-nocena a{margin-left:auto;color:var(--accent);font-size:13px}
+@media (max-width:860px){
+  .ek-grid{grid-template-columns:1fr}
+  .ek-side{position:static;max-height:none;order:2}
+  .ek-main{order:1}
+  .ek-mobile{display:inline-block}
+  .ek-off{grid-template-columns:1fr}
+  .ek-off-c{text-align:left;align-items:flex-start}
+  .ek-stats{grid-template-columns:1fr 1fr}
+  .ek-head h1{font-size:26px}
+  .ek-big{font-size:42px}
+}
 .kv{display:grid;grid-template-columns:120px 1fr;gap:4px 10px;font-size:13.5px;margin-top:8px}
 .kv b{color:var(--muted);font-weight:500}
 .pl{font-weight:700}
@@ -110,10 +338,15 @@ footer p{margin:4px 0}
 <header class="wrap">
   <div class="top">
     <div>
-      <h1>Seriale <span>w serwisach</span></h1>
+      <h1>
+        <img src="./logo.png" alt="Cenflix" height="61">
+      </h1>
       <div class="sub" id="sub"></div>
     </div>
-    <button class="theme" id="theme" title="Zmień motyw">◐ Motyw</button>
+    <div class="akcje">
+      <div class="konto" id="konto" hidden></div>
+      <button class="theme" id="theme" title="Zmień motyw" aria-label="Zmień motyw"></button>
+    </div>
   </div>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" data-tab="katalog" aria-selected="true">Katalog</button>
@@ -124,6 +357,14 @@ footer p{margin:4px 0}
 
 <section class="filters" id="filters">
   <div class="wrap">
+    <div class="filter-head">
+      <button class="filter-toggle" id="filter-toggle" type="button" aria-expanded="true" aria-controls="filter-panel">
+        <span class="hamburger" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Filtry</span>
+        <span class="filter-status" id="filter-status"></span>
+      </button>
+    </div>
+    <div class="filter-panel" id="filter-panel">
     <div class="row">
       <input class="search" id="q" type="search" placeholder="Szukaj tytułu, twórcy, aktora…" autocomplete="off">
       <select id="genre"><option value="">Wszystkie gatunki</option></select>
@@ -144,14 +385,20 @@ footer p{margin:4px 0}
       <span class="chip" role="button" tabindex="0" aria-pressed="false" data-f="leaving">Wkrótce znika</span>
       <span class="count" id="count"></span>
     </div>
+    <p class="cost-hint">Kliknij serial, a potem „Zaplanuj oglądanie”, aby zobaczyć plan oglądania i koszt na każdej platformie.</p>
+    </div>
   </div>
 </section>
-
 <main class="wrap">
-  <div id="view-katalog"><div class="grid" id="grid"></div><button class="more" id="more" hidden>Pokaż więcej</button></div>
+  <div id="view-katalog"><div class="grid" id="grid"></div>
+</div>
   <div id="view-nowosci" class="list" hidden></div>
   <div id="view-zapowiedzi" class="list" hidden></div>
 </main>
+
+<section id="ekran" class="wrap" hidden></section>
+<section id="planek" class="wrap" hidden></section>
+<dialog id="pl-dlg"></dialog>
 
 <dialog id="dlg"></dialog>
 
@@ -163,6 +410,7 @@ footer p{margin:4px 0}
 
 <script>
 const D = /*__DANE__*/null;
+const PLANY = /*__PLANY__*/null;
 (function(){
 "use strict";
 const $ = s => document.querySelector(s);
@@ -170,12 +418,20 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 
 // ---- motyw ----
 try { const t = localStorage.getItem("motyw"); if (t) document.documentElement.dataset.theme = t; } catch(e) {}
+const syncThemeButton = () => {
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  const cur = document.documentElement.dataset.theme || (dark ? "dark" : "light");
+  $("#theme").textContent = cur === "dark" ? "☀ Jasny" : "☾ Ciemny";
+  $("#theme").setAttribute("aria-label", cur === "dark" ? "Włącz jasny motyw" : "Włącz ciemny motyw");
+};
+syncThemeButton();
 $("#theme").onclick = () => {
   const dark = matchMedia("(prefers-color-scheme: dark)").matches;
   const cur = document.documentElement.dataset.theme || (dark ? "dark" : "light");
   const next = cur === "dark" ? "light" : "dark";
   document.documentElement.dataset.theme = next;
   try { localStorage.setItem("motyw", next); } catch(e) {}
+  syncThemeButton();
 };
 
 if (!D) {
@@ -192,6 +448,7 @@ const JEZ = k => D.jez[k] || k;
 const regiony = (() => { try { return new Intl.DisplayNames(["pl"], {type:"region"}); } catch(e) { return null; } })();
 const kraj = c => { try { return regiony ? regiony.of(c) : c; } catch(e) { return c; } };
 const QN = {sd:"SD", hd:"HD", qhd:"QHD", uhd:"4K"};
+const cenyPlanow = PLANY?.items || [];
 // odmiana: 1 sezon, 2–4 sezony, 5+ sezonów (12–14 też „sezonów”)
 const odm = (n, a, b, c) => n === 1 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? b : c;
 const WKRAJU = {pl:"W Polsce", de:"W Niemczech", us:"W USA", gb:"W Wielkiej Brytanii", fr:"We Francji"};
@@ -237,6 +494,17 @@ let tq; $("#q").oninput = e => { clearTimeout(tq); tq = setTimeout(() => { F.q =
 $("#genre").onchange = e => { F.genre = e.target.value; render(); };
 $("#sort").onchange = e => { F.sort = e.target.value; render(); };
 
+let filterMenuManuallyOpened = false;
+const setFilterMenu = (open, manual = false) => {
+  $("#filters").classList.toggle("compact", !open);
+  $("#filter-toggle").setAttribute("aria-expanded", open ? "true" : "false");
+  if (manual) filterMenuManuallyOpened = open;
+};
+$("#filter-toggle").onclick = () => {
+  const open = $("#filters").classList.contains("compact");
+  setFilterMenu(open, true);
+};
+
 function filtruj(){
   const slowa = F.q.split(/\s+/).filter(Boolean);
   let r = D.s.filter(s => s.d.length &&
@@ -275,21 +543,38 @@ function render(){
   lista = filtruj(); pokazane = 0;
   $("#grid").innerHTML = "";
   $("#count").textContent = `${lista.length.toLocaleString("pl-PL")} ${odm(lista.length, "wynik", "wyniki", "wyników")}`;
+  const activeFilters = (F.q ? 1 : 0) + (F.genre ? 1 : 0) + (F.sort !== "pop" ? 1 : 0) +
+    F.svc.size + (F.plAudio ? 1 : 0) + (F.plSubs ? 1 : 0) + (F.uhd ? 1 : 0) +
+    (F.multi ? 1 : 0) + (F.leaving ? 1 : 0);
+  $("#filter-status").textContent = activeFilters ? `· ${activeFilters} aktyw.` : "";
   if (!lista.length) $("#grid").innerHTML = '<div class="empty">Brak seriali dla tych filtrów.</div>';
   dalej();
 }
 function dalej(){
   const kawalek = lista.slice(pokazane, pokazane + PORCJA);
+
   $("#grid").insertAdjacentHTML("beforeend", kawalek.map(karta).join(""));
   pokazane += kawalek.length;
-  $("#more").hidden = pokazane >= lista.length;
-  $("#more").textContent = `Pokaż więcej (${(lista.length - pokazane).toLocaleString("pl-PL")})`;
 }
-$("#more").onclick = dalej;
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-id]");
   if (el && !el.closest("dialog")) otworz(el.dataset.id);
 });
+
+//* --- Infinite Scroll ---
+
+
+let c = 0;
+function getInformation() {
+    if (!document.getElementById("ekran").hidden) return;
+    setTimeout(() => {
+        for (let i = 0; i < 10; i++) {
+            dalej()
+        }
+        c++;
+    }, 1000);
+}
+
 
 // ---- szczegóły ----
 const lj = arr => arr.length ? arr.map(k => k === "pol" ? `<span class="pl">${esc(JEZ(k))}</span>` : esc(JEZ(k))).join(", ") : "—";
@@ -324,6 +609,8 @@ function otworz(id){
     <div class="facts">${facts.map(f => `<span>${esc(f)}</span>`).join("")}</div>
     ${s.o ? `<p class="ov">${esc(s.o)}</p>` : ""}
     ${ludzie.length ? `<p class="meta">${esc(ludzie.join(" · "))}</p>` : ""}
+    <a class="ek-cta" href="#serial/${encodeURIComponent(s.id)}">Zaplanuj oglądanie i sprawdź koszt →<small>plan, cykle rozliczeniowe, najtańsza platforma</small></a>
+    <div data-plan-miejsce="${esc(s.id)}">${przyciskPlanu(s, false)}</div>
     <div class="sec"><h3>${esc(WKRAJU[D.meta.kraj] || "Kraj: " + kraj(D.meta.kraj.toUpperCase()))}</h3>${opcje || '<div class="meta">Obecnie niedostępny w wybranych serwisach.</div>'}</div>
     ${zap ? `<div class="sec"><h3>Zapowiedzi</h3>${zap}</div>` : ""}
     ${swiat}
@@ -333,7 +620,1149 @@ function otworz(id){
   $("#dlg").showModal();
   $("#dlg").scrollTop = 0;
 }
+
+// ---- ekran oglądania (#serial/<id>) ----
+// Plan oglądania nakładany na cykle rozliczeniowe (Requirements.md: BR-026–BR-046, BR-076–BR-081).
+const PLAN_SV = {netflix:"Netflix", hbo:"Max", disney:"Disney+", prime:"Prime Video", skyshowtime:"SkyShowtime", apple:"Apple TV"};   // serwis → nazwa platformy w plany.json
+const QR = {sd:1, hd:2, qhd:2, uhd:3};                               // jakość serialu na platformie
+const QP = {"SD":1, "HD":1, "Full HD":2, "4K":3};                    // maks. jakość planu
+const QL = {1:"HD", 2:"Full HD", 3:"4K"};
+const PROFILE = {
+  binging: {nazwa:"Binging", jedn:"dziennie"},
+  daily:   {nazwa:"Codziennie", jedn:"dziennie"},
+  weekend: {nazwa:"Weekendowy", jedn:"w weekend"},
+  weekly:  {nazwa:"Co tydzień", jedn:"tygodniowo"},
+};
+const DOMYSLNE = {profil:"binging", sesja:{binging:4, daily:1, weekend:4, weekly:1},
+                  jakosc:0, audio:false, napisy:false, bezReklam:false, mam:[], sort:"total"};
+const kopia = o => JSON.parse(JSON.stringify(o));
+function wczytajP(){
+  try {
+    const p = JSON.parse(localStorage.getItem("cenflix-ogladanie") || "null");
+    if (p) return {...kopia(DOMYSLNE), ...p, sesja:{...DOMYSLNE.sesja, ...(p.sesja || {})}};
+  } catch(e) {}
+  return kopia(DOMYSLNE);
+}
+let P = wczytajP();
+const zapiszP = () => { try { localStorage.setItem("cenflix-ogladanie", JSON.stringify(P)); } catch(e) {} };
+const filtryDomyslne = () => !P.jakosc && !P.audio && !P.napisy && !P.bezReklam;
+
+// daty liczone w południe czasu lokalnego, żeby zmiana czasu nie przesuwała dni
+const DZIEN = 864e5;
+const dzis = () => { const d = new Date(); d.setHours(12,0,0,0); return d; };
+const plusDni = (d, n) => { const x = new Date(d.getTime() + n*DZIEN); x.setHours(12,0,0,0); return x; };
+function plusMies(d, n){
+  const r = d.getFullYear(), m = d.getMonth() + n;
+  const ost = new Date(r, m + 1, 0).getDate();
+  return new Date(r, m, Math.min(d.getDate(), ost), 12);
+}
+// ile miesięcy (z ułamkiem) trwa okres od–do włącznie: pełne miesiące kalendarzowe + reszta dni
+function ileMies(od, doD){
+  const kon = plusDni(doD, 1); let n = 0;
+  while (plusMies(od, n + 1) <= kon) n++;
+  const a = plusMies(od, n), b = plusMies(od, n + 1);
+  return n + (kon - a) / (b - a);
+}
+const naMies = (kwota, od, doD) => { const m = ileMies(od, doD); return m > 0 ? kwota / m : kwota; };
+const fd = d => d.toLocaleDateString("pl-PL", {day:"2-digit", month:"2-digit", year:"numeric"});
+const fdk = d => d.toLocaleDateString("pl-PL", {day:"2-digit", month:"2-digit"});
+const doInput = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const zInput = v => { const [r,m,d] = v.split("-").map(Number); return r ? new Date(r, m-1, d, 12) : null; };
+const PLN = new Intl.NumberFormat("pl-PL", {style:"currency", currency:"PLN"});
+const zl = x => PLN.format(x);
+const dataPl = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? `${m[3]}.${m[2]}.${m[1]}` : null; };
+const weryf = p => dataPl(p?.verified || PLANY?.verificationDate);
+
+// stan oglądanego serialu (nie zapisywany): od = indeks pierwszego odcinka, do = indeks ostatniego (null = domyślny zakres)
+const E = {id:null, start:dzis(), od:0, do:null};
+
+// ---- odcinki, sezony i premiery ----
+// Każdy odcinek: s = sezon (0 = brak danych o sezonach), e = numer w sezonie,
+// pr = data premiery (Date) dla nadchodzących, "?" gdy data nieznana, null gdy już wyemitowany.
+const zIso = v => { const [r, m, d] = v.split("-").map(Number); return new Date(r, m - 1, d, 12); };
+const odcCache = {};
+function odcinki(s){
+  if (odcCache[s.id]) return odcCache[s.id];
+  const pr = {};
+  (s.pr || []).forEach(([a, b, dt]) => { pr[a + "/" + b] = dt ? zIso(dt) : "?"; });
+  const out = [];
+  if (s.sz && s.sz.some(x => x > 0)) s.sz.forEach((c, i) => { for (let e = 1; e <= c; e++) out.push({s:i + 1, e, pr:pr[(i + 1) + "/" + e] || null}); });
+  else for (let e = 1; e <= (s.ep || 0); e++) out.push({s:0, e, pr:null});
+  return odcCache[s.id] = out;
+}
+const etykieta = o => o ? (o.s ? `S${o.s} O${o.e}` : `odc. ${o.e}`) : "";
+
+// Bloki oglądania: dzień (binging, codziennie), tydzień liczony od startu, weekend.
+// blok(i) = {od, do, sloty: dzień każdego miejsca na odcinek, tyg: odcinki nie mają przypisanego dnia}
+// dla(data) = pierwszy blok, który kończy się w tym dniu lub później
+function bloki(start, profil, k, wolne0){
+  const B = bloki0(start, profil, k);
+  if (wolne0 == null || wolne0 >= B.k) return B;
+  const blok = B.blok;
+  return {...B, blok: i => { const b = blok(i); return i === 0 ? {...b, sloty:b.sloty.slice(b.sloty.length - wolne0)} : b; }};
+}
+function bloki0(start, profil, k){
+  k = Math.max(1, k);
+  const roz = d => Math.round((d - start) / DZIEN);
+  if (profil === "weekly") return {k,
+    blok: i => { const a = plusDni(start, 7 * i); return {od:a, do:plusDni(a, 6), sloty:Array(k).fill(a), tyg:true}; },
+    dla: d => Math.max(0, Math.ceil((roz(d) - 6) / 7))};
+  if (profil === "weekend") {
+    const nd0 = start.getDay() === 0;                          // start w niedzielę = pierwszy blok to sama niedziela
+    const sob0 = plusDni(start, (6 - start.getDay() + 7) % 7);  // pierwsza sobota od startu
+    const pol = Math.ceil(k / 2);
+    return {k,
+      blok: i => {
+        if (nd0 && i === 0) return {od:start, do:start, sloty:Array(k).fill(start)};
+        const sb = plusDni(sob0, 7 * (i - (nd0 ? 1 : 0))), nd = plusDni(sb, 1);
+        return {od:sb, do:nd, sloty:[...Array(pol).fill(sb), ...Array(k - pol).fill(nd)]};
+      },
+      dla: d => {
+        if (nd0 && roz(d) <= 0) return 0;
+        return (nd0 ? 1 : 0) + Math.max(0, Math.ceil((Math.round((d - sob0) / DZIEN) - 1) / 7));
+      }};
+  }
+  return {k, blok: i => { const a = plusDni(start, i); return {od:a, do:a, sloty:Array(k).fill(a)}; },
+          dla: d => Math.max(0, roz(d))};
+}
+
+// Harmonogram: każdy odcinek w najwcześniejszym wolnym miejscu, nie przed premierą.
+// Zatrzymuje się na odcinku bez znanej daty premiery. Zwraca [{data, blok}].
+function zaplanuj(lista, B){
+  const out = []; let i = 0, slot = 0, b = B.blok(0);
+  for (const o of lista) {
+    if (o.pr === "?") break;
+    for (let straz = 0; ; straz++) {
+      if (straz > 50000) return out;
+      if (slot >= b.sloty.length) { i++; slot = 0; b = B.blok(i); }
+      if (o.pr && o.pr > b.do) { const j = B.dla(o.pr); if (j > i) { i = j; slot = 0; b = B.blok(i); continue; } }
+      const dzien = b.sloty[slot];
+      if (!o.pr || (b.tyg ? o.pr <= b.do : o.pr <= dzien)) {
+        out.push({data:b.tyg && o.pr && o.pr > dzien ? o.pr : dzien, blok:i}); slot++; break;
+      }
+      slot++;                                    // to miejsce wypada przed premierą – przepada
+    }
+  }
+  return out;
+}
+
+// Domyślny zakres (ile odcinków od „od”): wszystkie wyemitowane; potem dopełniamy bieżący blok
+// odcinkami, które mają w nim premierę; potem dokładamy tylko bloki, które da się wypełnić w całości.
+function domyslnaLiczba(lista, B){
+  const a = lista.findIndex(o => o.pr);
+  if (a < 0) return lista.length;
+  let n = a;
+  const plan0 = zaplanuj(lista.slice(0, n), B);
+  let ost = plan0.length ? plan0[plan0.length - 1].blok : -1;
+  if (ost >= 0) while (n < lista.length && lista[n].pr !== "?") {
+    const p = zaplanuj(lista.slice(0, n + 1), B);
+    if (p.length === n + 1 && p[n].blok === ost) n++; else break;
+  }
+  for (;;) {
+    const cap = B.blok(ost + 1).sloty.length;            // pierwszy blok bywa mniejszy (dopełnienie po poprzednim serialu)
+    if (n + cap > lista.length) break;
+    const p = zaplanuj(lista.slice(0, n + cap), B);
+    if (p.length === n + cap && p.slice(n).every(x => x.blok === ost + 1)) { n += cap; ost++; } else break;
+  }
+  return Math.max(1, n);
+}
+
+// Zakres oglądania wybrany na ekranie + jego harmonogram.
+function zakres(s){
+  const lista = odcinki(s), N = lista.length;
+  const od = Math.min(Math.max(0, E.od), Math.max(0, N - 1));
+  const reszta = lista.slice(od);
+  const u = reszta.findIndex(o => o.pr === "?");
+  const maxN = u < 0 ? reszta.length : u;                  // dalej są tylko odcinki bez daty premiery
+  const B = bloki(E.start, P.profil, P.sesja[P.profil]);
+  const auto = Math.min(domyslnaLiczba(reszta, B), maxN);
+  const n = E.do == null ? auto : Math.min(Math.max(1, E.do - od + 1), maxN);
+  const plan = zaplanuj(reszta.slice(0, n), B);
+  const uzyte = new Set(plan.map(x => x.blok));
+  const puste = plan.length ? plan[plan.length - 1].blok - plan[0].blok + 1 - uzyte.size : 0;
+  return {lista, N, od, n, auto, maxN, kolejne:maxN - n, nieznane:reszta.length - maxN,
+          plan, daty:plan.map(x => x.data), puste, tyg:P.profil === "weekly" || P.profil === "weekend"};
+}
+
+// cykle rozliczeniowe od dnia startu; rozpoczęty cykl jest płatny w całości (RB-004, BR-078)
+function cykle(daty, start, mies){
+  let koniec = plusMies(start, mies);
+  const out = [{od:start, do:plusDni(koniec, -1), odc:[]}];
+  daty.forEach((d, e) => {
+    while (d >= koniec) {
+      const od = koniec; koniec = plusMies(start, (out.length + 1) * mies);
+      out.push({od, do:plusDni(koniec, -1), odc:[]});
+    }
+    out[out.length - 1].odc.push(e);
+  });
+  return out;
+}
+const stanJez = (lista, extra = []) => (lista.length || extra.length) ? ((lista.includes("pol") || extra.includes("pol")) ? "tak" : "nie") : "?";
+
+function policz(s){
+  const z = zakres(s), od = z.od, n = z.n, daty = z.daty;
+  const koniec = daty.length ? daty[daty.length - 1] : null;
+  const pas = [], niepas = [], bezCen = [];
+  const naMiesiace = cykle(daty, E.start, 1), naLata = cykle(daty, E.start, 12);
+  for (const d of s.d.filter(d => d.ty === "subscription" || d.ty === "free")) {
+    const audio = stanJez(d.a), napisy = stanJez(d.n, d.cc);
+    const powodyJez = [];
+    if (P.audio || P.napisy) {
+      const ok = (P.audio && audio === "tak") || (P.napisy && napisy === "tak");
+      if (!ok) {
+        if (P.audio) powodyJez.push(audio === "?" ? "brak informacji o audio" : "brak polskiego audio");
+        if (P.napisy) powodyJez.push(napisy === "?" ? "brak informacji o napisach" : "brak polskich napisów");
+      }
+    }
+    if (koniec && d.wy && new Date(d.wy * 1000) < koniec)    // znika z platformy przed końcem oglądania – blokuje
+      powodyJez.unshift(`znika z platformy ${fd(new Date(d.wy * 1000))}, przed końcem oglądania`);
+    const znika = !!(koniec && d.wy && new Date(d.wy * 1000) < koniec);
+    const baza = {sv:d.s, d, audio, napisy, url:d.l, znika};
+    if (P.mam.includes(d.s) || d.ty === "free") {
+      const o = {...baza, plan:d.ty === "free" ? "Za darmo" : "Twoja subskrypcja", zero:true, total:0,
+                 cykle:naMiesiace, cena:0, mies:1, jakosc:d.q ? QN[d.q] : null, jakoscOpis:""};
+      (powodyJez.length ? niepas : pas).push({...o, powody:powodyJez});
+      continue;
+    }
+    const plany = cenyPlanow.filter(p => p.platform === PLAN_SV[d.s]);
+    if (!plany.length) { bezCen.push(baza); continue; }
+    for (const p of plany) {
+      const powody = [...powodyJez];
+      const sr = QR[d.q], pr = QP[p.quality] || 1, eff = sr ? Math.min(sr, pr) : null;
+      const jakosc = eff ? QL[eff] : p.quality;
+      let jakoscOpis = !sr ? "jakość serialu na platformie nieznana"
+        : sr > pr ? `serial jest w ${QN[d.q]}, ten plan daje maks. ${p.quality}` : "";
+      if (P.jakosc) {
+        if (!sr) powody.push("brak informacji o jakości serialu");
+        else if (eff < P.jakosc) powody.push(`jakość ${jakosc} – za niska`);
+      }
+      if (P.bezReklam && p.ads) powody.push("plan z reklamami");
+      let wyb = {cykle:naMiesiace, cena:p.monthly, mies:1, total:naMiesiace.length * p.monthly};
+      let rocznyInfo = "";
+      if (p.yearly) {
+        const tr = naLata.length * p.yearly;
+        if (tr < wyb.total) { rocznyInfo = `Plan miesięczny: ${zl(wyb.total)} – roczny wychodzi taniej`; wyb = {cykle:naLata, cena:p.yearly, mies:12, total:tr}; }
+        else rocznyInfo = `Plan roczny ${zl(p.yearly)} – mniej korzystny przy Twoim tempie`;
+      }
+      const o = {...baza, plan:p.plan, p, jakosc, jakoscOpis, rocznyInfo, ...wyb, powody};
+      (powody.length ? niepas : pas).push(o);
+    }
+  }
+  const qr = o => (QP[o.jakosc] || 0);
+  const cmp = {total:(a,b) => a.total - b.total || (a.p?.monthly ?? 0) - (b.p?.monthly ?? 0),
+               mies:(a,b) => (a.p?.monthly ?? 0) - (b.p?.monthly ?? 0),
+               jakosc:(a,b) => qr(b) - qr(a) || a.total - b.total}[P.sort] || ((a,b) => a.total - b.total);
+  pas.sort(cmp); niepas.sort((a,b) => a.total - b.total);
+  const najlepsza = [...pas].sort((a,b) => a.total - b.total)[0] || null;
+  return {...z, od, n, daty, pas, niepas, bezCen, najlepsza};
+}
+
+// ---- widok ----
+const avatar = sv => `<span class="ek-av" style="background:${esc(svColor(sv))}">${esc(svName(sv)[0])}</span>`;
+const pill = (txt, st) => `<span class="ek-pill ${st === "tak" ? "ok" : st === "nie" ? "no" : "unk"}" title="${st === "tak" ? "dostępne" : st === "nie" ? "potwierdzony brak" : "brak informacji"}">${esc(txt)}${st === "?" ? " ?" : ""}</span>`;
+const cykleTxt = (n, mies) => mies === 12 ? `${n} ${odm(n, "rok", "lata", "lat")}` : `${n} ${odm(n, "cykl", "cykle", "cykli")}`;
+const sesjaTxt = () => `${P.sesja[P.profil]} odc. ${PROFILE[P.profil].jedn}`;
+
+// wybór odcinka: sezon + odcinek (albo sam numer, gdy brak danych o sezonach)
+function wyborOdc(rodzaj, idx, z){
+  const L = z.lista, o = L[idx]; if (!o) return "";
+  const granica = z.od + z.maxN - 1;          // dalej tylko odcinki bez daty premiery
+  if (!o.s) return `<input type="number" min="1" max="${L.length}" value="${idx + 1}" data-zmiana="${rodzaj}-nr" aria-label="${rodzaj === "od" ? "Od" : "Do"} odcinka">`;
+  const sezony = [...new Set(L.map(x => x.s))].map(sz => {
+    const idx = L.map((x, i) => [x, i]).filter(([x]) => x.s === sz).map(([, i]) => i);
+    const brak = idx.every(i => L[i].pr === "?" || (rodzaj === "do" && (i < z.od || i > granica)));
+    const opis = brak && idx.every(i => L[i].pr === "?") ? " · bez dat" : "";
+    return `<option value="${sz}" ${sz === o.s ? "selected" : ""} ${brak ? "disabled" : ""}>S${sz} · ${idx.length} odc.${opis}</option>`;
+  }).join("");
+  const odc = L.map((x, i) => [x, i]).filter(([x]) => x.s === o.s).map(([x, i]) => {
+    const brak = x.pr === "?" || (rodzaj === "do" && (i < z.od || i > granica));
+    const opis = x.pr === "?" ? " · bez daty" : x.pr ? ` · ${fdk(x.pr)}` : "";
+    return `<option value="${i}" ${i === idx ? "selected" : ""} ${brak ? "disabled" : ""}>O${x.e}${opis}</option>`;
+  }).join("");
+  return `<select data-zmiana="${rodzaj}-s" aria-label="Sezon">${sezony}</select><select data-zmiana="${rodzaj}-e" aria-label="Odcinek">${odc}</select>`;
+}
+function panelZakresu(s){
+  const z = zakres(s); if (!z.N) return '<p class="ek-note">Brak danych o odcinkach tego serialu.</p>';
+  const ost = z.od + Math.max(z.n, 1) - 1, sez = z.lista[z.od].s;
+  const godz = s.rt ? Math.round(z.n * s.rt[0] / 60) : null;
+  const skroty = [`<button type="button" class="chip" data-akcja="caly">Cały serial</button>`]
+    .concat(sez ? [`<button type="button" class="chip" data-akcja="sezon">Tylko sezon ${sez}</button>`,
+                   `<button type="button" class="chip" data-akcja="do-konca-sezonu">Do końca sezonu ${sez}</button>`] : []).join("");
+  return `<div class="ek-range"><div class="ek-rg"><span>Od</span>${wyborOdc("od", z.od, z)}</div>
+      <div class="ek-rg"><span>Do</span>${wyborOdc("do", ost, z)}</div></div>
+    <div class="ek-chips">${skroty}</div>
+    <p class="ek-note">Oglądasz <b>${z.n}</b> z ${z.N} odcinków (${esc(etykieta(z.lista[z.od]))} – ${esc(etykieta(z.lista[ost]))})${godz ? `, łącznie ok. ${godz} h` : ""}.</p>
+    ${E.do == null && z.kolejne > 0 ? `<p class="ek-note">Domyślnie plan kończy się tam, gdzie dalej trzeba by czekać na premiery.</p>
+      <button type="button" class="ek-btn small" data-akcja="kolejne">Zaplanuj kolejne odcinki (${z.kolejne})</button>` : ""}
+    ${E.do != null && z.n !== z.auto ? `<button type="button" class="ek-link" data-akcja="domyslny">Przywróć domyślny zakres</button>` : ""}
+    ${z.nieznane > 0 ? `<p class="ek-note">${z.nieznane} ${odm(z.nieznane, "odcinek nie ma", "odcinki nie mają", "odcinków nie ma")} jeszcze daty premiery – nie da się ${z.nieznane === 1 ? "go" : "ich"} zaplanować.</p>` : ""}`;
+}
+
+function boczny(s){
+  const prof = Object.entries(PROFILE).map(([k, v]) => `<button type="button" class="ek-prof" data-akcja="profil" data-v="${k}" aria-pressed="${P.profil === k}">
+    <b>${v.nazwa}</b><small>${P.sesja[k]} odc. ${v.jedn}</small></button>`).join("");
+  const q = [[0,"Dowolna"],[2,"Full HD"],[3,"4K"]].map(([v, t]) => `<button type="button" data-akcja="jakosc" data-v="${v}" aria-pressed="${P.jakosc === v}">${t}</button>`).join("");
+  const mam = D.meta.serwisy.map(sv => `<label class="ek-chk"><input type="checkbox" data-zmiana="mam" value="${esc(sv.id)}" ${P.mam.includes(sv.id) ? "checked" : ""}> ${esc(sv.nazwa)}</label>`).join("");
+  return `<div class="ek-side-hd"><h2>Jak oglądasz?</h2><button type="button" class="ek-link" data-akcja="reset">Przywróć domyślne</button></div>
+    <h4>Profil oglądania</h4><div class="ek-profs">${prof}</div>
+    <div class="ek-row"><span>Odcinków na sesję</span><div class="ek-step">
+      <button type="button" data-akcja="sesja" data-v="-1" aria-label="Mniej">−</button><b>${P.sesja[P.profil]}</b>
+      <button type="button" data-akcja="sesja" data-v="1" aria-label="Więcej">+</button></div></div>
+    ${s.rt ? `<p class="ek-note">ok. ${Math.round(P.sesja[P.profil] * s.rt[0] / 6) / 10} h na sesję</p>` : ""}
+    <h4>Zakres i start</h4>${panelZakresu(s)}
+    <label class="ek-field"><span>Start oglądania</span><input type="date" value="${doInput(E.start)}" data-zmiana="start"></label>
+    <h4>Wersja językowa</h4><p class="ek-note">Zaznacz akceptowane – wystarczy jedna</p>
+    <div class="ek-chips"><button type="button" class="chip" data-akcja="jez" data-v="audio" aria-pressed="${P.audio}">Polskie audio</button>
+      <button type="button" class="chip" data-akcja="jez" data-v="napisy" aria-pressed="${P.napisy}">Polskie napisy</button></div>
+    <p class="ek-note">Polskie audio to dubbing albo lektor – źródła danych tego nie rozróżniają.</p>
+    <h4>Minimalna jakość</h4><div class="ek-seg">${q}</div>
+    <label class="ek-chk"><input type="checkbox" data-zmiana="bezReklam" ${P.bezReklam ? "checked" : ""}> Tylko bez reklam</label>
+    <h4>Platformy, które już opłacam</h4>${mam}
+    <p class="ek-note">Ustawienia zapamiętujemy w tej przeglądarce. Konto nie jest potrzebne.</p>`;
+}
+
+function hero(s, w){
+  const b = w.najlepsza;
+  const tekstZakresu = w.od === 0 && w.n === w.N ? "Cały serial obejrzysz za ok."
+    : `${etykieta(w.lista[w.od])} – ${etykieta(w.lista[w.od + w.n - 1])} obejrzysz za ok.`;
+  if (!s.d.some(d => d.ty === "subscription" || d.ty === "free"))
+    return `<div class="ek-hero"><h2>Ten serial nie jest teraz dostępny w abonamencie</h2><p>Nie ma go w żadnym z serwisów: ${esc(D.meta.serwisy.map(x => x.nazwa).join(", "))}.</p></div>`;
+  if (!w.n) return `<div class="ek-hero"><h2>Nie ma czego zaplanować</h2><p>Wybrane odcinki nie mają jeszcze daty premiery.</p></div>`;
+  if (!b) {
+    const znika = w.niepas.filter(o => o.znika);
+    if (znika.length && znika.length === w.niepas.length) {
+      const o = znika[0];
+      return `<div class="ek-hero blok"><span class="ek-tag red">Nie zdążysz obejrzeć</span>
+        <h2>${esc(s.t)} znika z platformy ${esc(svName(o.sv))} ${fd(new Date(o.d.wy * 1000))}</h2>
+        <p>Przy tym tempie ostatni odcinek wypada ${fd(w.daty[w.daty.length - 1])}. Przyspiesz oglądanie, zacznij wcześniej albo skróć zakres.</p></div>`;
+    }
+    const powody = [...new Set(w.niepas.flatMap(o => o.powody))].slice(0, 3);
+    return `<div class="ek-hero"><span class="ek-tag">Brak pasujących ofert</span>
+      <h2>Żadna oferta nie spełnia Twoich wymagań</h2>
+      ${powody.length ? `<p>Najczęstsze powody: ${esc(powody.join(", "))}. Spróbuj poluzować te wymagania.</p>` : ""}
+      ${w.bezCen.length ? `<p>Serial jest też na: ${esc(w.bezCen.map(x => svName(x.sv)).join(", "))} – dla tych platform nie mamy jeszcze cen.</p>` : ""}</div>`;
+  }
+  const ost = w.daty[w.daty.length - 1], dni = Math.round((ost - w.daty[0]) / DZIEN) + 1;
+  const koniecCyklu = b.cykle[b.cykle.length - 1].do;
+  return `<div class="ek-hero">
+    <div class="ek-tags"><span class="ek-tag">${b.zero ? "Bez dodatkowych kosztów" : "Najtaniej dla Ciebie"}</span>
+      ${filtryDomyslne() && !P.mam.length ? '<span class="ek-tag ghost">Wynik domyślny · bez filtrów</span>' : ""}
+      <span>${esc(PROFILE[P.profil].nazwa)} · ${esc(sesjaTxt())}</span>
+      <button type="button" class="ek-tag ghost ek-mobile" data-akcja="ustawienia">Zmień ustawienia ↓</button></div>
+    <div class="ek-hero-body"><div>
+      ${b.zero ? `<p>${esc(tekstZakresu)}</p><div class="ek-big">${zl(b.total)}</div>`
+        : `<p>Średnio na miesiąc</p><div class="ek-big">${zl(naMies(b.total, b.cykle[0].od, koniecCyklu))}<span class="ek-mies">/ mies.</span></div>
+      <p class="ek-suma">${esc(tekstZakresu)} <b>${zl(b.total)}</b></p>`}
+      <div class="ek-hero-plan">${esc(svName(b.sv))} · ${esc(b.plan)}</div>
+      <p>${b.zero ? "Masz już tę platformę albo serial jest za darmo" : `${cykleTxt(b.cykle.length, b.mies)} × ${zl(b.cena)}`} · ${dni} ${odm(dni, "dzień", "dni", "dni")} oglądania · koniec ${fd(ost)}</p>
+    </div>${b.url ? `<a class="ek-btn light" href="${esc(b.url)}" target="_blank" rel="noopener">Przejdź do ${esc(svName(b.sv))} ↗</a>` : ""}</div>
+    <div class="ek-hero-ft">${b.zero ? "" : `<span>Zrezygnuj z subskrypcji przed <b>${fd(plusDni(koniecCyklu, 1))}</b></span>`}
+      <span>Szacunek na podstawie Twojego tempa – ostateczne warunki określa platforma.</span>
+      ${b.zero ? "" : `<span>Cena ${weryf(b.p) ? "zweryfikowana " + weryf(b.p) : "bez daty weryfikacji"}${b.p?.sourceUrl ? ` · <a href="${esc(b.p.sourceUrl)}" target="_blank" rel="noopener">źródło</a>` : ""}</span>`}</div>
+  </div>`;
+}
+
+function plan(s, w){
+  const b = w.najlepsza; if (!b || !w.n) return "";
+  const ost = w.daty[w.daty.length - 1], dni = Math.round((ost - w.daty[0]) / DZIEN) + 1;
+  const MAX = 12, lista = b.cykle.slice(0, MAX);
+  const karta = (c, i) => {
+    const ostatni = i === b.cykle.length - 1;
+    const kropki = c.odc.slice(0, 48).map(() => "<i></i>").join("") + (c.odc.length > 48 ? `<em>+${c.odc.length - 48}</em>` : "");
+    return `<div class="ek-cykl${ostatni ? " last" : ""}"><div class="ek-cykl-hd"><b>${b.mies === 12 ? "Rok" : "Cykl"} ${i + 1}</b><b>${zl(b.cena)}</b></div>
+      <small>${fdk(c.od)} – ${fd(c.do)}</small><div class="ek-dots">${kropki}</div>
+      <small>${c.odc.length ? `${c.odc.length} odc. (${esc(etykieta(w.lista[w.od + c.odc[0]]))}${c.odc.length > 1 ? ` – ${esc(etykieta(w.lista[w.od + c.odc[c.odc.length - 1]]))}` : ""})` : "bez odcinków – czekasz na premierę"}</small>
+      ${ostatni && !b.zero ? `<small class="ek-warn">Koniec oglądania ${fdk(ost)} · zrezygnuj przed ${fd(plusDni(c.do, 1))}</small>` : ""}</div>`;
+  };
+  const rozbicie = [`${w.n} odc.${s.rt ? ` × ${s.rt[0]} min` : ""}`, sesjaTxt(), `${dni} ${odm(dni, "dzień", "dni", "dni")} oglądania`,
+    b.zero ? "0 zł" : `${cykleTxt(b.cykle.length, b.mies)} × ${zl(b.cena)} = ${zl(b.total)}`].join(" → ");
+  return `<div class="ek-card"><div class="ek-card-hd"><h2>Plan oglądania</h2>
+      <span class="meta">dla: ${esc(svName(b.sv))} · ${esc(b.plan)} · ${b.mies === 12 ? "cykl roczny" : "cykl miesięczny"} od dnia wykupienia</span></div>
+    <div class="ek-break">${esc(rozbicie)}</div>
+    <div class="ek-cykle">${lista.map(karta).join("")}${b.cykle.length > MAX ? `<div class="ek-cykl more">… i jeszcze ${b.cykle.length - MAX} ${odm(b.cykle.length - MAX, "cykl", "cykle", "cykli")}</div>` : ""}</div>
+    <div class="ek-stats"><div><small>Pierwszy odcinek</small><b>${fd(w.daty[0])}</b></div><div><small>Ostatni odcinek</small><b>${fd(ost)}</b></div>
+      <div><small>Płatne cykle</small><b>${b.zero ? "0" : cykleTxt(b.cykle.length, b.mies)}</b></div><div><small>Cena finalna</small><b>${zl(b.total)}</b></div></div>
+    ${w.puste > 0 ? `<p class="ek-note">W trakcie oglądania czekasz na premiery: ${w.puste} ${w.tyg ? odm(w.puste, "tydzień", "tygodnie", "tygodni") : odm(w.puste, "dzień", "dni", "dni")} bez nowych odcinków.</p>` : ""}
+    ${w.tyg ? '<p class="ek-note">Przy oglądaniu tygodniowym odcinki nie mają przypisanego dnia – liczy się tydzień od startu.</p>' : ""}</div>`;
+}
+
+function oferta(o, i){
+  const naj = i === 0 && P.sort === "total";
+  return `<article class="ek-off${naj ? " best" : ""}">
+    <div class="ek-off-a">${avatar(o.sv)}<div><b>${esc(svName(o.sv))}</b><div class="meta">${esc(o.plan)}</div>
+      ${naj ? '<span class="ek-tag small">Najkorzystniejsza dla Ciebie</span>' : ""}</div></div>
+    <div class="ek-off-b"><div>Jakość: <b>${esc(o.jakosc || "brak informacji")}</b>${o.jakoscOpis ? ` <span class="meta">– ${esc(o.jakoscOpis)}</span>` : ""}</div>
+      <div class="ek-pills">${pill("PL audio", o.audio)}${pill("PL napisy", o.napisy)}</div>
+      ${o.p ? `<div class="meta">${o.p.ads ? "Z reklamami" : "Bez reklam"} · ${o.p.screens} ${odm(o.p.screens, "ekran", "ekrany", "ekranów")} · ${zl(o.p.monthly)} / mies.</div>` : ""}
+      ${o.rocznyInfo ? `<div class="meta">${esc(o.rocznyInfo)}</div>` : ""}
+      ${o.p?.note ? `<div class="meta">${esc(o.p.note)}</div>` : ""}
+      ${o.powody && o.powody.length ? `<div class="ek-why${o.znika ? " red" : ""}">Nie spełnia: ${esc(o.powody.join(", "))}</div>` : ""}</div>
+    <div class="ek-off-c"><div class="ek-price">${zl(o.total)}</div>
+      <div class="meta">${o.zero ? "bez dodatkowych opłat" : `${cykleTxt(o.cykle.length, o.mies)} × ${zl(o.cena)}`}</div>
+      ${o.url ? `<a class="ek-btn" href="${esc(o.url)}" target="_blank" rel="noopener">Przejdź do platformy ↗</a>` : ""}
+      ${o.p ? `<div class="meta">${weryf(o.p) ? "Zweryfikowano " + weryf(o.p) : "Bez daty weryfikacji"}${o.p.sourceUrl ? ` · <a href="${esc(o.p.sourceUrl)}" target="_blank" rel="noopener">źródło</a>` : ""}</div>` : ""}</div>
+  </article>`;
+}
+
+function glowny(s){
+  const w = policz(s);
+  const sort = [["total","Całkowity koszt ↑"],["mies","Cena miesięczna ↑"],["jakosc","Jakość ↓"]]
+    .map(([v, t]) => `<option value="${v}" ${P.sort === v ? "selected" : ""}>${t}</option>`).join("");
+  const nie = w.niepas.length + w.bezCen.length;
+  return hero(s, w) + plan(s, w) + (w.pas.length || nie ? `
+    <div class="ek-list-hd"><h2>Pasujące oferty (${w.pas.length})</h2><label class="meta">Sortuj <select data-zmiana="sort">${sort}</select></label></div>
+    <div class="ek-legend">${pill("PL audio", "tak")} dostępne ${pill("PL audio", "nie")} potwierdzony brak ${pill("PL audio", "?")} brak informacji</div>
+    ${w.pas.map(oferta).join("") || '<div class="ek-card meta">Brak ofert spełniających wymagania.</div>'}
+    ${nie ? `<details class="ek-card ek-nie"><summary>Niepasujące oferty (${nie})</summary>
+      ${w.niepas.map((o, i) => oferta(o, i + 999)).join("")}
+      ${w.bezCen.map(o => `<div class="ek-nocena">${avatar(o.sv)}<b>${esc(svName(o.sv))}</b><span class="meta">serial jest dostępny, ale nie mamy jeszcze cen tej platformy</span>
+        ${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">Otwórz w serwisie ↗</a>` : ""}</div>`).join("")}</details>` : ""}` : "");
+}
+
+function ekran(s){
+  if (E.id !== s.id) { E.id = s.id; E.start = dzis(); E.od = 0; E.do = null; }
+  const L = odcinki(s), lSez = s.sz ? s.sz.filter(c => c > 0).length : s.se, lOdc = L.length || s.ep;
+  const godz = s.rt && lOdc ? Math.round(lOdc * s.rt[0] / 60) : null;
+  const ileSv = new Set(s.d.filter(d => d.ty === "subscription" || d.ty === "free").map(d => d.s)).size;
+  const sub = [s.te || s.to, lSez ? `${lSez} ${odm(lSez, "sezon", "sezony", "sezonów")}` : "", lOdc ? `${lOdc} ${odm(lOdc, "odcinek", "odcinki", "odcinków")}` : "",
+    s.rt ? `ok. ${s.rt[0]} min` : "", godz ? `łącznie ok. ${godz} h` : "", `dostępny na ${ileSv} ${odm(ileSv, "platformie", "platformach", "platformach")}`].filter(Boolean);
+  $("#ekran").innerHTML = `<a class="ek-back" href="#">← Wróć do katalogu</a>
+    <div class="ek-head"><div class="ek-poster">${poster(s)}</div></div>
+      <div><div class="ek-tags">${s.g.slice(0, 3).map(g => `<span class="ek-chip">${esc(g)}</span>`).join("")}${lata(s) ? `<span class="ek-chip">${esc(lata(s))}</span>` : ""}${s.st ? `<span class="ek-chip ${s.st === "e" ? "live" : ""}">${s.st === "e" ? "W emisji" : "Zakończony"}</span>` : ""}</div>
+      ${s.sz && s.sz.length > 1 ? `<p class="meta ek-sez">${s.sz.map((c, i) => `S${i + 1}: ${c ? c + " odc." : "zapowiedziany"}`).join(" · ")}</p>` : ""}
+      <h1>${esc(s.t)}</h1><p class="meta">${esc(sub.join(" · "))}</p>
+      <button type="button" class="ek-link" data-akcja="info">Opis, obsada i dostępność →</button>
+      <div data-plan-miejsce="${esc(s.id)}" data-ekran="1">${przyciskPlanu(s, true)}</div></div></div>
+    <div class="ek-grid"><aside class="ek-side" id="ek-side">${boczny(s)}</aside><div class="ek-main" id="ek-main">${glowny(s)}</div></div>`;
+}
+function odswiez(caly){
+  const s = byId[E.id]; if (!s) return;
+  if (caly) $("#ek-side").innerHTML = boczny(s);
+  $("#ek-main").innerHTML = glowny(s);
+}
+$("#ekran").addEventListener("click", e => {
+  const b = e.target.closest("[data-akcja]"); if (!b) return;
+  const v = b.dataset.v;
+  switch (b.dataset.akcja) {
+    case "profil": P.profil = v; break;
+    case "sesja": P.sesja[P.profil] = Math.min(30, Math.max(1, P.sesja[P.profil] + Number(v))); break;
+    case "jez": P[v] = !P[v]; break;
+    case "jakosc": P.jakosc = Number(v); break;
+    case "reset": P = kopia(DOMYSLNE); E.start = dzis(); E.od = 0; E.do = null; break;
+    case "caly": E.od = 0; E.do = null; break;
+    case "sezon": case "do-konca-sezonu": {
+      const L = odcinki(byId[E.id]), sz = L[E.od].s;
+      if (b.dataset.akcja === "sezon") E.od = L.findIndex(x => x.s === sz);
+      E.do = L.reduce((m, x, i) => x.s === sz ? i : m, E.od);
+      break;
+    }
+    case "kolejne": { const z = zakres(byId[E.id]); E.do = z.od + z.maxN - 1; break; }
+    case "domyslny": E.do = null; break;
+    case "info": otworz(E.id); return;
+    case "ustawienia": $("#ek-side").scrollIntoView({behavior:"smooth"}); return;
+  }
+  zapiszP(); odswiez(true);
+});
+$("#ekran").addEventListener("change", e => {
+  const el = e.target.closest("[data-zmiana]"); if (!el) return;
+  const s = byId[E.id];
+  switch (el.dataset.zmiana) {
+    case "od-s": case "do-s": {
+      const L = odcinki(s), sz = Number(el.value);
+      if (el.dataset.zmiana === "od-s") E.od = L.findIndex(x => x.s === sz);
+      else E.do = L.reduce((m, x, i) => x.s === sz && x.pr !== "?" ? i : m, L.findIndex(x => x.s === sz));
+      break;
+    }
+    case "od-e": E.od = Number(el.value); break;
+    case "do-e": E.do = Number(el.value); break;
+    case "od-nr": E.od = Math.max(0, Math.round(Number(el.value) || 1) - 1); break;
+    case "do-nr": E.do = Math.max(0, Math.round(Number(el.value) || 1) - 1); break;
+    case "start": E.start = zInput(el.value) || dzis(); break;
+    case "bezReklam": P.bezReklam = el.checked; break;
+    case "mam": P.mam = el.checked ? [...new Set([...P.mam, el.value])] : P.mam.filter(x => x !== el.value); break;
+    case "sort": P.sort = el.value; break;
+  }
+  if (E.do != null && E.do < E.od) E.do = null;          // „do” nie może być przed „od”
+  zapiszP(); odswiez(["od-s","do-s","od-e","do-e","od-nr","do-nr","start"].includes(el.dataset.zmiana));
+});
+
+// ---- Mój plan (#plan) – tylko dla zalogowanych ----
+// Plan = lista wpisów (serial + zakres od–do + start + tempo) zapisana w Supabase (tabele plany, plan_pozycje).
+// Harmonogram liczymy tu, w przeglądarce; optymalizujemy wyłącznie subskrypcje, harmonogramu nie ruszamy.
+let KONTO = null, KONTO_GOTOWE = false;
+const PL = {plan:null, poz:[], ladowanie:false, blad:null, zapis:"", wynikTimer:null, wynik:null, zoom:"dni"};
+const PL_DOMYSLNE = {jakosc:0, audio:false, napisy:false, bezReklam:false, mam:[]};
+const KOLORY = ["#7F77DD", "#1D9E75", "#D85A30", "#D4537E", "#378ADD", "#639922", "#BA7517", "#888780"];
+
+const DB = {
+  async plan(){
+    const sb = KONTO.sb;
+    let {data, error} = await sb.from("plany").select("*").order("utworzono", {ascending:true}).limit(1);
+    if (error) throw error;
+    if (!data || !data.length) {
+      ({data, error} = await sb.from("plany").insert({nazwa:"Mój plan"}).select());
+      if (error) throw error;
+    }
+    return data[0];
+  },
+  async pozycje(planId){
+    const {data, error} = await KONTO.sb.from("plan_pozycje").select("*").eq("plan_id", planId).order("kolejnosc", {ascending:true});
+    if (error) throw error;
+    return data || [];
+  },
+  async dodaj(wiersz){
+    const {data, error} = await KONTO.sb.from("plan_pozycje").insert(wiersz).select();
+    if (error) throw error;
+    return data[0];
+  },
+  async zmien(id, pola){
+    const {error} = await KONTO.sb.from("plan_pozycje").update(pola).eq("id", id);
+    if (error) throw error;
+  },
+  async usun(id){
+    const {error} = await KONTO.sb.from("plan_pozycje").delete().eq("id", id);
+    if (error) throw error;
+  },
+  async ustawienia(planId, u){
+    const {error} = await KONTO.sb.from("plany").update({ustawienia:u, zmieniono:new Date().toISOString()}).eq("id", planId);
+    if (error) throw error;
+  },
+};
+
+async function wczytajPlan(){
+  if (!KONTO || PL.plan || PL.ladowanie) return;
+  PL.ladowanie = true; PL.blad = null;
+  try { PL.plan = await DB.plan(); PL.poz = await DB.pozycje(PL.plan.id); }
+  catch (e) { PL.blad = (e && e.message) || String(e); }
+  PL.ladowanie = false;
+}
+const ustawieniaPlanu = () => ({...PL_DOMYSLNE, ...((PL.plan && PL.plan.ustawienia) || {})});
+
+// zapis zmian wpisu: model od razu, baza po chwili (zmiany z jednej serii kliknięć idą jednym zapytaniem)
+const doZapisu = {};
+function zapiszPoz(p, pola){
+  Object.assign(p, pola);
+  doZapisu[p.id] = {...(doZapisu[p.id] || {}), ...pola};
+  clearTimeout(zapiszPoz.t);
+  zapiszPoz.t = setTimeout(async () => {
+    const paczka = Object.entries(doZapisu); Object.keys(doZapisu).forEach(k => delete doZapisu[k]);
+    try { await Promise.all(paczka.map(([id, pola]) => DB.zmien(id, pola))); PL.zapis = "Zapisano"; }
+    catch (e) { PL.zapis = "Nie udało się zapisać zmian – sprawdź połączenie"; }
+    const el = $("#pl-zapis"); if (el) el.textContent = PL.zapis;
+  }, 400);
+}
+
+// sezon/odcinek ↔ indeks na liście odcinków serialu
+const sezNr = o => o.s || 1;
+function idxOd(L, sez, odc){
+  const i = L.findIndex(x => sezNr(x) === sez && x.e === odc);
+  if (i >= 0) return i;
+  const j = L.findIndex(x => sezNr(x) >= sez);            // odcinek zniknął z danych – najbliższy dalszy
+  return j < 0 ? L.length : j;
+}
+function idxDo(L, sez, odc){
+  const i = L.findIndex(x => sezNr(x) === sez && x.e === odc);
+  if (i >= 0) return i;
+  let j = -1; L.forEach((x, k) => { if (sezNr(x) < sez || (sezNr(x) === sez && x.e < odc)) j = k; });
+  return j;
+}
+const doPol = (o, pref) => ({[pref + "_sezon"]:sezNr(o), [pref + "_odcinek"]:o.e});
+
+// ---- harmonogram całego planu ----
+// Wpis bez własnej daty startu siada na pierwszym wolnym miejscu: po ostatnim odcinku dotychczasowych wpisów.
+// Gdy poprzedni wpis ma to samo tempo i jego ostatni blok nie jest pełny, nowy serial ten blok dopełnia.
+// Kolejne części tego samego serialu nie mogą się nakładać ani zaczynać przed końcem poprzedniej.
+function harmonogramPlanu(){
+  const wyn = [], czesci = {};
+  let ost = null;
+  const nrCzesci = {};
+  PL.poz.forEach((p, i) => {
+    const s = byId[p.serial_id];
+    if (!s) { wyn.push({p, i, brak:true}); return; }
+    nrCzesci[s.id] = (nrCzesci[s.id] || 0) + 1;
+    const L = odcinki(s), N = L.length, uwagi = [];
+    const poprz = czesci[s.id];
+    let od = Math.min(idxOd(L, p.od_sezon, p.od_odcinek), N);
+    if (poprz && poprz.n && od <= poprz.od + poprz.n - 1) { od = poprz.od + poprz.n; uwagi.push("zakres zaczyna się po poprzedniej części"); }
+    const k = Math.max(1, p.sesja || 1), profil = p.profil || "binging";
+    let start, wolne0 = null;
+    const auto = !p.start;
+    if (!auto) start = zInput(p.start) || dzis();
+    else if (!ost) start = dzis();
+    else if (ost.profil === profil && ost.k === k && ost.ostBlok.uzyte < ost.ostBlok.poj) { start = ost.ostBlok.od; wolne0 = ost.ostBlok.poj - ost.ostBlok.uzyte; }
+    else start = plusDni(ost.ostBlok.do, 1);
+    if (poprz && poprz.n && start <= poprz.koniec) {
+      start = plusDni(poprz.ostBlok.do, 1); wolne0 = null;
+      if (!auto) uwagi.push(`start przesunięty na ${fd(start)} – po poprzedniej części`);
+    }
+    const B = bloki(start, profil, k, wolne0);
+    const reszta = L.slice(od);
+    const u = reszta.findIndex(o => o.pr === "?");
+    const maxN = u < 0 ? reszta.length : u;
+    const autoN = maxN ? Math.min(domyslnaLiczba(reszta, B), maxN) : 0;
+    let n = autoN;
+    if (p.do_sezon != null) n = Math.min(Math.max(1, idxDo(L, p.do_sezon, p.do_odcinek) - od + 1), maxN);
+    const plan = n > 0 ? zaplanuj(reszta.slice(0, n), B) : [];
+    n = plan.length;
+    const rec = {p, i, s, L, N, od, n, autoN, maxN, kolejne:maxN - n, nieznane:reszta.length - maxN,
+                 B, start, auto, profil, k, plan, uwagi, czesc:nrCzesci[s.id], kolor:null};
+    if (n) {
+      const j = plan[n - 1].blok, b = B.blok(j);
+      rec.koniec = plan[n - 1].data;
+      rec.ostBlok = {od:b.od, do:b.do, poj:b.sloty.length, uzyte:plan.filter(x => x.blok === j).length};
+      rec.poczatek = plan[0].data;
+      czesci[s.id] = rec;
+      if (!ost || rec.ostBlok.do >= ost.ostBlok.do) ost = rec;
+    }
+    wyn.push(rec);
+  });
+  // kolor = serial (wszystkie części jednego serialu w tym samym kolorze i wierszu)
+  const kol = {}; let c = 0;
+  wyn.forEach(r => { if (r.s && !(r.s.id in kol)) kol[r.s.id] = KOLORY[c++ % KOLORY.length]; if (r.s) r.kolor = kol[r.s.id]; });
+  return wyn;
+}
+
+// ---- najtańsze subskrypcje dla ustalonego harmonogramu ----
+function opcjeWpisu(r, U){
+  const out = [], odrzucone = [];
+  for (const d of r.s.d.filter(d => d.ty === "subscription" || d.ty === "free")) {
+    const audio = stanJez(d.a), napisy = stanJez(d.n, d.cc);
+    if ((U.audio || U.napisy) && !((U.audio && audio === "tak") || (U.napisy && napisy === "tak"))) {
+      odrzucone.push({sv:d.s, powod:"wersja językowa"}); continue;
+    }
+    if (d.wy && new Date(d.wy * 1000) < r.ostBlok.do) { odrzucone.push({sv:d.s, powod:"znika", data:new Date(d.wy * 1000)}); continue; }
+    out.push({sv:d.s, d, zero:d.ty === "free" || U.mam.includes(d.s)});
+  }
+  return {out, odrzucone};
+}
+// ile cykli od dnia „kotwicy” trzeba, żeby objąć dzień „koniec”
+function cykliDo(kotwica, koniec, mies){ let c = 1; while (plusMies(kotwica, c * mies) <= koniec) c++; return c; }
+// Okresy subskrypcji jednej platformy: przy przerwie między serialami wybieramy taniej – trzymać czy wrócić później.
+function okresy(przedzialy, mies){
+  const wyn = []; let akt = null;
+  for (const pr of przedzialy) {
+    if (!akt) { akt = {kotwica:pr.od, cykle:cykliDo(pr.od, pr.do, mies), wpisy:[pr.r]}; continue; }
+    const oplaconeDo = plusDni(plusMies(akt.kotwica, akt.cykle * mies), -1);
+    if (pr.od <= oplaconeDo) { akt.cykle = Math.max(akt.cykle, cykliDo(akt.kotwica, pr.do, mies)); akt.wpisy.push(pr.r); continue; }
+    const trzymaj = cykliDo(akt.kotwica, pr.do, mies) - akt.cykle;
+    const wroc = cykliDo(pr.od, pr.do, mies);
+    if (trzymaj <= wroc) { akt.cykle += trzymaj; akt.wpisy.push(pr.r); }
+    else { wyn.push(akt); akt = {kotwica:pr.od, cykle:wroc, wpisy:[pr.r]}; }
+  }
+  if (akt) wyn.push(akt);
+  return wyn.map(o => ({...o, od:o.kotwica, do:plusDni(plusMies(o.kotwica, o.cykle * mies), -1)}));
+}
+function kosztPlatformy(sv, recs, opcje, U, pamiec){
+  const klucz = sv + "|" + recs.map(r => r.i).sort((a, b) => a - b).join(",");
+  if (klucz in pamiec) return pamiec[klucz];
+  const przedzialy = recs.map(r => ({od:r.poczatek, do:r.koniec, r})).sort((a, b) => a.od - b.od);
+  let naj = null;
+  if (opcje.every(o => o.zero)) naj = {sv, zero:true, total:0, okresy:okresy(przedzialy, 1).map(o => ({...o, koszt:0})), mies:1};
+  else {
+    for (const p of cenyPlanow.filter(p => p.platform === PLAN_SV[sv])) {
+      const ok = opcje.every(o => {
+        if (U.bezReklam && p.ads) return false;
+        if (!U.jakosc) return true;
+        const sr = QR[o.d.q]; return !!sr && Math.min(sr, QP[p.quality] || 1) >= U.jakosc;
+      });
+      if (!ok) continue;
+      for (const [mies, cena] of [[1, p.monthly], [12, p.yearly]]) {
+        if (!cena) continue;
+        const ok2 = okresy(przedzialy, mies);
+        const total = ok2.reduce((a, o) => a + o.cykle * cena, 0);
+        if (!naj || total < naj.total - 1e-9) naj = {sv, p, mies, cena, total, okresy:ok2.map(o => ({...o, koszt:o.cykle * cena}))};
+      }
+    }
+  }
+  return pamiec[klucz] = naj;                // null = żaden plan tej platformy nie spełnia wymagań
+}
+function optymalizuj(recs, U){
+  const aktywne = recs.filter(r => r.s && r.n);
+  const blokady = [], opcje = [];
+  for (const r of aktywne) {
+    const {out, odrzucone} = opcjeWpisu(r, U);
+    if (!out.length) {
+      const zn = odrzucone.filter(o => o.powod === "znika");
+      blokady.push({r, znika:zn.length ? zn.sort((a, b) => b.data - a.data)[0] : null,
+                    jezyk:odrzucone.some(o => o.powod === "wersja językowa"), bezPlatform:!odrzucone.length});
+    }
+    opcje.push(out);
+  }
+  if (blokady.length) return {blokady, warianty:[]};
+  if (!aktywne.length) return {blokady:[], warianty:[]};
+  const pamiec = {}, wyniki = [], LIMIT = 20000;
+  let kombinacji = 1; for (const o of opcje) kombinacji *= o.length;
+  const ocen = wybor => {
+    const grupy = {};
+    wybor.forEach((o, i) => { (grupy[o.sv] = grupy[o.sv] || {recs:[], opcje:[]}); grupy[o.sv].recs.push(aktywne[i]); grupy[o.sv].opcje.push(o); });
+    const platformy = [];
+    for (const [sv, g] of Object.entries(grupy)) {
+      const k = kosztPlatformy(sv, g.recs, g.opcje, U, pamiec);
+      if (!k) return null;
+      platformy.push(k);
+    }
+    return {total:platformy.reduce((a, k) => a + k.total, 0), platformy, wybor};
+  };
+  if (kombinacji <= LIMIT) {
+    const wybor = [];
+    const dfs = i => {
+      if (i === opcje.length) { const w = ocen(wybor.slice()); if (w) wyniki.push(w); return; }
+      for (const o of opcje[i]) { wybor.push(o); dfs(i + 1); wybor.pop(); }
+    };
+    dfs(0);
+  } else {
+    // bardzo dużo kombinacji: każdy wpis osobno na platformie, która sama w sobie wychodzi najtaniej
+    const wybor = opcje.map((o, i) => o.map(x => [x, kosztPlatformy(x.sv, [aktywne[i]], [x], U, pamiec)])
+      .filter(([, k]) => k).sort((a, b) => a[1].total - b[1].total)[0]?.[0]).filter(Boolean);
+    if (wybor.length === opcje.length) { const w = ocen(wybor); if (w) wyniki.push(w); }
+  }
+  // 3 najtańsze różne warianty (różne platformy albo plany)
+  const podpis = w => w.platformy.map(k => `${k.sv}:${k.p ? k.p.plan + "/" + k.mies : "0"}`).sort().join(" ");
+  const widziane = new Set(), warianty = [];
+  for (const w of wyniki.sort((a, b) => a.total - b.total)) {
+    const pp = podpis(w); if (widziane.has(pp)) continue;
+    widziane.add(pp); warianty.push(w); if (warianty.length === 3) break;
+  }
+  return {blokady:[], warianty, brakWyniku:!warianty.length, przyblizony:kombinacji > LIMIT};
+}
+
+// ---- widok planu ----
+function wyborPlanu(r, rodzaj, idx){
+  const L = r.L, o = L[idx]; if (!o) return "";
+  const id = esc(r.p.id), granica = r.od + r.maxN - 1;
+  if (!o.s) return `<input type="number" min="1" max="${L.length}" value="${idx + 1}" data-p="${id}" data-pole="${rodzaj}-nr" aria-label="${rodzaj === "od" ? "Od" : "Do"} odcinka">`;
+  const sezony = [...new Set(L.map(x => x.s))].map(sz => {
+    const ix = L.map((x, i) => [x, i]).filter(([x]) => x.s === sz).map(([, i]) => i);
+    const brak = ix.every(i => L[i].pr === "?" || (rodzaj === "do" && (i < r.od || i > granica)));
+    return `<option value="${sz}" ${sz === o.s ? "selected" : ""} ${brak ? "disabled" : ""}>S${sz} · ${ix.length} odc.${brak && ix.every(i => L[i].pr === "?") ? " · bez dat" : ""}</option>`;
+  }).join("");
+  const odc = L.map((x, i) => [x, i]).filter(([x]) => x.s === o.s).map(([x, i]) => {
+    const brak = x.pr === "?" || (rodzaj === "do" && (i < r.od || i > granica));
+    return `<option value="${i}" ${i === idx ? "selected" : ""} ${brak ? "disabled" : ""}>O${x.e}${x.pr === "?" ? " · bez daty" : x.pr ? " · " + fdk(x.pr) : ""}</option>`;
+  }).join("");
+  return `<select data-p="${id}" data-pole="${rodzaj}-s" aria-label="Sezon">${sezony}</select><select data-p="${id}" data-pole="${rodzaj}-e" aria-label="Odcinek">${odc}</select>`;
+}
+
+function kartaWpisu(r, ile){
+  const p = r.p, id = esc(p.id);
+  if (r.brak) return `<article class="pl-poz" data-id="${id}"><b>Serial niedostępny</b><p class="meta">Tego serialu nie ma już w katalogu.</p>
+    <button type="button" class="ek-link" data-akcja="pl-usun" data-p="${id}">Usuń z planu</button></article>`;
+  const s = r.s, sz = s.sz && s.sz.length > 1 ? s.sz.map((c, i) => `S${i + 1}: ${c || "zapowiedziany"}`).join(" · ") : "";
+  const lOdc = r.N, godz = s.rt ? Math.round(r.n * s.rt[0] / 60) : null;
+  const meta = [s.sz ? `${s.sz.filter(c => c > 0).length} ${odm(s.sz.filter(c => c > 0).length, "sezon", "sezony", "sezonów")}` : "", `${lOdc} odc.`,
+    s.rt ? `ok. ${s.rt[0]} min` : "", s.st === "e" ? "w emisji" : s.st === "k" ? "zakończony" : ""].filter(Boolean).join(" · ");
+  const ostatniaCzesc = !PL.poz.slice(r.i + 1).some(q => q.serial_id === p.serial_id);
+  const tempo = Object.entries(PROFILE).map(([k, v]) => `<option value="${k}" ${r.profil === k ? "selected" : ""}>${v.nazwa}</option>`).join("");
+  return `<article class="pl-poz" data-id="${id}" draggable="true" style="--kol:${r.kolor}">
+    <div class="pl-poz-hd">
+      <span class="pl-uchwyt" title="Przeciągnij, żeby zmienić kolejność" aria-hidden="true">⋮⋮</span>
+      <input class="pl-nr" type="number" min="1" max="${ile}" value="${r.i + 1}" data-p="${id}" data-pole="nr" aria-label="Pozycja w planie">
+      <div class="pl-tyt"><b>${esc(s.t)}</b>${r.czesc > 1 ? ` <span class="pl-czesc">część ${r.czesc}</span>` : ""}
+        <div class="meta">${esc(meta)}</div>${sz ? `<div class="meta pl-sz">${esc(sz)}</div>` : ""}</div>
+      <button type="button" class="pl-x" data-akcja="pl-usun" data-p="${id}" aria-label="Usuń z planu" title="Usuń z planu">×</button>
+    </div>
+    ${r.N ? `<div class="pl-pola">
+      <div class="ek-rg"><span>Od</span>${wyborPlanu(r, "od", Math.min(r.od, r.N - 1))}</div>
+      <div class="ek-rg"><span>Do</span>${r.n ? wyborPlanu(r, "do", r.od + r.n - 1) : '<span class="meta">brak odcinków do zaplanowania</span>'}</div>
+      <div class="pl-rz">
+        <label class="ek-field pl-start"><span>Start${r.auto ? " (auto)" : ""}</span><input type="date" value="${doInput(r.start)}" data-p="${id}" data-pole="start"></label>
+        ${r.auto ? "" : `<button type="button" class="ek-link" data-akcja="pl-auto" data-p="${id}">↺ automatycznie</button>`}
+      </div>
+      <div class="pl-rz">
+        <select data-p="${id}" data-pole="profil" aria-label="Tempo">${tempo}</select>
+        <div class="ek-step"><button type="button" data-akcja="pl-sesja" data-v="-1" data-p="${id}" aria-label="Mniej">−</button><b>${r.k}</b>
+          <button type="button" data-akcja="pl-sesja" data-v="1" data-p="${id}" aria-label="Więcej">+</button></div>
+        <span class="meta">odc. ${esc(PROFILE[r.profil].jedn)}</span>
+      </div>
+    </div>` : '<p class="meta">Brak danych o odcinkach tego serialu.</p>'}
+    <p class="meta pl-pods">${r.n ? `${r.n} odc. (${esc(etykieta(r.L[r.od]))} – ${esc(etykieta(r.L[r.od + r.n - 1]))})${godz ? `, ok. ${godz} h` : ""} · ${fd(r.poczatek)} – ${fd(r.koniec)}` : "Nic do obejrzenia w tym zakresie."}</p>
+    ${r.uwagi.map(u => `<p class="pl-uwaga">${esc(u)}</p>`).join("")}
+    ${r.nieznane > 0 ? `<p class="meta">${r.nieznane} odc. bez daty premiery – nie da się ich jeszcze zaplanować.</p>` : ""}
+    <div class="pl-akcje">
+      ${p.do_sezon == null && r.kolejne > 0 ? `<button type="button" class="ek-btn small" data-akcja="pl-kolejne" data-p="${id}">Zaplanuj kolejne odcinki (${r.kolejne})</button>` : ""}
+      ${p.do_sezon != null && r.n !== r.autoN ? `<button type="button" class="ek-link" data-akcja="pl-domyslny" data-p="${id}">Przywróć domyślny zakres</button>` : ""}
+      ${ostatniaCzesc && r.n && p.do_sezon != null && r.kolejne > 0 ? `<button type="button" class="ek-btn small light2" data-akcja="pl-wznow" data-p="${id}">Wznów oglądanie</button>` : ""}
+    </div>
+  </article>`;
+}
+
+function panelUstawienPlanu(){
+  const U = ustawieniaPlanu();
+  const q = [[0, "Dowolna"], [2, "Full HD"], [3, "4K"]].map(([v, t]) => `<button type="button" data-akcja="pl-jakosc" data-v="${v}" aria-pressed="${U.jakosc === v}">${t}</button>`).join("");
+  const mam = D.meta.serwisy.map(sv => `<label class="ek-chk"><input type="checkbox" data-pole="pl-mam" value="${esc(sv.id)}" ${U.mam.includes(sv.id) ? "checked" : ""}> ${esc(sv.nazwa)}</label>`).join("");
+  return `<details class="ek-card pl-ust"><summary>Wymagania dla całego planu</summary>
+    <h4>Wersja językowa</h4><div class="ek-chips">
+      <button type="button" class="chip" data-akcja="pl-jez" data-v="audio" aria-pressed="${U.audio}">Polskie audio</button>
+      <button type="button" class="chip" data-akcja="pl-jez" data-v="napisy" aria-pressed="${U.napisy}">Polskie napisy</button></div>
+    <h4>Minimalna jakość</h4><div class="ek-seg">${q}</div>
+    <label class="ek-chk"><input type="checkbox" data-pole="pl-reklamy" ${U.bezReklam ? "checked" : ""}> Tylko bez reklam</label>
+    <h4>Platformy, które już opłacam</h4><div class="pl-mam">${mam}</div>
+    <p class="ek-note">Ustawienia zapisują się na Twoim koncie.</p></details>`;
+}
+
+// od pierwszej opłaty do końca ostatniego opłaconego cyklu (przerwy w subskrypcjach też się liczą)
+function zakresWariantu(v){
+  const ok = v.platformy.filter(k => !k.zero).flatMap(k => k.okresy);
+  if (!ok.length || !v.total) return null;
+  return {od:new Date(Math.min(...ok.map(o => o.od))), do:new Date(Math.max(...ok.map(o => o.do)))};
+}
+const miesTxt = m => { const r = Math.round(m * 10) / 10; return `${String(r).replace(".", ",")} ${Number.isInteger(r) ? odm(r, "miesiąc", "miesiące", "miesięcy") : "mies."}`; };
+function panelWyniku(recs){
+  const w = PL.wynik;
+  if (!recs.some(r => r.n)) return `<div class="ek-hero"><h2>Dodaj seriale do planu</h2><p>Otwórz serial w katalogu i kliknij „Dodaj do planu”.</p></div>`;
+  if (!w) return `<div class="ek-hero"><p>Przeliczanie…</p></div>`;
+  if (w.blokady.length) {
+    return `<div class="ek-hero blok"><span class="ek-tag red">Nie da się policzyć kosztu</span>
+      ${w.blokady.map(b => `<p><b>${esc(b.r.s.t)}</b>${b.r.czesc > 1 ? ` (część ${b.r.czesc})` : ""}: ${b.znika
+        ? `znika z ${esc(svName(b.znika.sv))} ${fd(b.znika.data)}, a plan kończy się ${fd(b.r.koniec)}. Przyspiesz oglądanie, zacznij wcześniej albo skróć zakres.`
+        : b.jezyk ? "żadna platforma nie ma wybranej wersji językowej." : "nie jest dostępny w abonamencie na żadnej platformie."}</p>`).join("")}</div>`;
+  }
+  if (!w.warianty.length) return `<div class="ek-hero blok"><span class="ek-tag red">Brak pasującego zestawu</span><p>Żaden plan platform nie spełnia wymagań (jakość, reklamy). Poluzuj wymagania planu.</p></div>`;
+  const najl = w.warianty[0];
+  const blokPlatformy = k => {
+    const nazwa = `${svName(k.sv)}${k.p ? " · " + k.p.plan : k.zero ? " · bez opłat" : ""}`;
+    const ok = k.okresy.map(o => `<li>${fd(o.od)} – ${fd(o.do)} · ${k.zero ? "0 zł" : `${cykleTxt(o.cykle, k.mies)} × ${zl(k.cena)} = ${zl(o.koszt)}`}
+      ${k.zero ? "" : ` · <span class="pl-rez">zrezygnuj przed ${fd(plusDni(o.do, 1))}</span>`}</li>`).join("");
+    return `<div class="pl-plat">${avatar(k.sv)}<div><b>${esc(nazwa)}</b><ul>${ok}</ul></div><b class="pl-plat-c">${zl(k.total)}</b></div>`;
+  };
+  const inne = w.warianty.slice(1).map(v => `<div class="pl-inny"><b>+${zl(v.total - najl.total)}</b>${(z => z ? ` (≈ ${zl(naMies(v.total, z.od, z.do))} / mies.)` : "")(zakresWariantu(v))} · ${v.platformy.map(k => `${esc(svName(k.sv))}${k.p ? " " + esc(k.p.plan) + (k.mies === 12 ? " (rocznie)" : "") : ""}`).join(", ")} · razem ${zl(v.total)}</div>`).join("");
+  return `<div class="ek-hero">
+      <div class="ek-tags"><span class="ek-tag">Najtaniej dla Twojego planu</span><span id="pl-licz"></span></div>
+      <div class="ek-hero-body"><div>${(() => {
+        const z = zakresWariantu(najl);
+        if (!z) return `<p>Cały plan obejrzysz za</p><div class="ek-big">${zl(0)}</div>`;
+        return `<p>Średnio na miesiąc</p><div class="ek-big">${zl(naMies(najl.total, z.od, z.do))}<span class="ek-mies">/ mies.</span></div>
+          <p class="ek-suma">Razem za cały plan: <b>${zl(najl.total)}</b> · ${fd(z.od)} – ${fd(z.do)} (${miesTxt(ileMies(z.od, z.do))})</p>`;
+      })()}</div></div>
+      <div class="pl-plats">${najl.platformy.map(blokPlatformy).join("")}</div>
+      <div class="ek-hero-ft"><span>Szacunek na podstawie Twojego planu – ostateczne warunki określa platforma.</span>${w.przyblizony ? "<span>Bardzo dużo kombinacji – wynik przybliżony.</span>" : ""}</div>
+    </div>
+    ${inne ? `<details class="ek-card pl-warianty"><summary>Inne warianty (${w.warianty.length - 1})</summary>${inne}</details>` : ""}`;
+}
+
+// ---- kalendarz: dzień = kratka, wiersz na serial, pod spodem subskrypcje ----
+function kalendarzPlanu(recs){
+  const aktywne = recs.filter(r => r.n);
+  if (!aktywne.length) return "";
+  const caly = PL.zoom === "caly", tyg = PL.zoom === "tyg";
+  let D0 = new Date(Math.min(dzis(), ...aktywne.map(r => r.start)));
+  if (tyg) D0 = plusDni(D0, -((D0.getDay() + 6) % 7));   // od poniedziałku: kolumna = tydzień kalendarzowy
+  const LBL = window.innerWidth < 600 ? 110 : 170;
+  const w = PL.wynik && PL.wynik.warianty && PL.wynik.warianty[0];
+  const konce = aktywne.map(r => r.ostBlok.do).concat(w ? w.platformy.flatMap(k => k.okresy.map(o => o.do)) : []);
+  const blokady = PL.wynik && PL.wynik.blokady || [];
+  let DN = new Date(Math.max(...konce)); DN = plusDni(DN, 3);
+  let dni = Math.round((DN - D0) / DZIEN) + 1; const MAXD = caly || tyg ? 3700 : 1100, uciete = dni > MAXD; if (uciete) dni = MAXD;
+  const dostepne = Math.max(300, (($("#pl-kal") && $("#pl-kal").clientWidth) || 900) - LBL - 4);
+  const W = caly ? Math.min(24, dostepne / dni) : tyg ? 24 / 7 : 24;
+  const tydz = d => Math.floor(Math.round((d - D0) / DZIEN) / 7);
+  const x = d => Math.round((d - D0) / DZIEN) * W;
+  let tlo = "", glowa = "", dniH = "";
+  for (let i = 0; i < dni; i++) {
+    const d = plusDni(D0, i), wd = d.getDay();
+    if (!caly && !tyg && (wd === 0 || wd === 6)) tlo += `<i class="kal-we" style="left:${i * W}px;width:${W}px"></i>`;
+    if (d.getDate() === 1 || i === 0) {
+      const ost = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(), ile = Math.min(ost - d.getDate() + 1, dni - i);
+      if (d.getMonth() % 2) tlo += `<i class="kal-mies" style="left:${i * W}px;width:${ile * W}px"></i>`;
+      const szer = ile * W;
+      const nazwa = szer > 110 ? d.toLocaleDateString("pl-PL", {month:"long", year:"numeric"})
+        : szer > 34 ? d.toLocaleDateString("pl-PL", {month:"short"}) + (d.getMonth() === 0 || i === 0 ? " " + String(d.getFullYear()).slice(2) : "") : "";
+      glowa += `<span class="kal-m" style="left:${i * W}px;max-width:${szer}px">${nazwa.charAt(0).toUpperCase() + nazwa.slice(1)}</span>`;
+      if (i) tlo += `<i class="kal-gr" style="left:${i * W}px"></i>`;
+    }
+    if (tyg) { if (i % 7 === 0) dniH += `<span class="kal-d" style="left:${i * W}px" title="${esc("tydzień " + fdk(d) + "–" + fdk(plusDni(d, 6)))}">${d.getDate()}</span>`; }
+    else if (!caly) dniH += `<span class="kal-d${wd === 0 || wd === 6 ? " we" : ""}" style="left:${i * W}px">${d.getDate()}</span>`;
+  }
+  tlo += `<i class="kal-dzis" style="left:${x(dzis()) + W / 2}px" title="Dziś"></i>`;
+  // wiersze seriali (części jednego serialu w jednym wierszu)
+  const wiersze = []; const poId = {};
+  aktywne.forEach(r => { if (!(r.s.id in poId)) { poId[r.s.id] = wiersze.length; wiersze.push({s:r.s, kolor:r.kolor, recs:[]}); } wiersze[poId[r.s.id]].recs.push(r); });
+  const wierszSerialu = ws => {
+    let el = "";
+    for (const r of ws.recs) {
+      if (caly) {
+        const tytul = `${ws.s.t}${r.czesc > 1 ? " (część " + r.czesc + ")" : ""}: ${etykieta(r.L[r.od])} – ${etykieta(r.L[r.od + r.n - 1])}, ${fd(r.poczatek)} – ${fd(r.koniec)}`;
+        el += `<i class="kal-tyg" style="left:${x(r.poczatek)}px;width:${Math.max(3, x(r.ostBlok.do) - x(r.poczatek) + W)}px;background:${ws.kolor}" title="${esc(tytul)}">${x(r.ostBlok.do) - x(r.poczatek) > 60 ? r.n + " odc." : ""}</i>`;
+        const blc = blokady.find(b => b.r === r && b.znika);
+        if (blc) el += `<i class="kal-x" style="left:${x(plusDni(blc.znika.data, 1))}px;width:${Math.max(3, x(r.ostBlok.do) - x(blc.znika.data))}px" title="${esc(`Znika z ${svName(blc.znika.sv)} ${fd(blc.znika.data)}`)}"></i>`;
+        continue;
+      }
+      if (tyg) {   // kratka = tydzień: liczba odcinków obejrzanych w danym tygodniu
+        const wTyg = {};
+        r.plan.forEach((it, i) => { (wTyg[tydz(it.data)] = wTyg[tydz(it.data)] || []).push(r.od + i); });
+        const t0 = tydz(r.plan[0].data), t1 = tydz(r.plan[r.plan.length - 1].data);
+        for (let t = t0; t <= t1; t++) {
+          const odc = wTyg[t], od = plusDni(D0, t * 7), doD = plusDni(od, 6);
+          const tytul = odc ? `${ws.s.t}: ${etykieta(r.L[odc[0]])}${odc.length > 1 ? " – " + etykieta(r.L[odc[odc.length - 1]]) : ""} (${fdk(od)}–${fdk(doD)})` : `Czekasz na premierę (${fdk(od)}–${fdk(doD)})`;
+          el += `<i class="${odc ? "kal-dz" : "kal-czek"}" style="left:${t * 24 + 2}px;width:20px${odc ? ";background:" + ws.kolor : ""}" title="${esc(tytul)}">${odc ? odc.length : ""}</i>`;
+        }
+        const blt = blokady.find(b => b.r === r && b.znika);
+        if (blt) el += `<i class="kal-x" style="left:${x(plusDni(blt.znika.data, 1))}px;width:${Math.max(3, x(r.ostBlok.do) - x(blt.znika.data))}px" title="${esc(`Znika z ${svName(blt.znika.sv)} ${fd(blt.znika.data)}`)}"></i>`;
+        continue;
+      }
+      const uzyte = {};
+      r.plan.forEach((it, i) => { (uzyte[it.blok] = uzyte[it.blok] || []).push(r.od + i); });
+      const j0 = r.plan[0].blok, j1 = r.plan[r.plan.length - 1].blok;
+      for (let j = j0; j <= j1; j++) {
+        const b = r.B.blok(j), odc = uzyte[j];
+        if (r.profil === "weekly") {
+          const tytul = odc ? `${ws.s.t}: ${odc.map(i => etykieta(r.L[i])).join(", ")} (tydzień ${fdk(b.od)}–${fdk(b.do)})` : `Czekasz na premierę (${fdk(b.od)}–${fdk(b.do)})`;
+          el += `<i class="${odc ? "kal-tyg" : "kal-czek"}" style="left:${x(b.od) + 2}px;width:${7 * W - 4}px${odc ? ";background:" + ws.kolor : ""}" title="${esc(tytul)}">${odc ? odc.length + " odc." : ""}</i>`;
+        } else {
+          const dniBloku = [...new Set(b.sloty.map(d => +d))].map(t => new Date(t));
+          for (const d of dniBloku) {
+            const tego = r.plan.map((it, i) => [it, i]).filter(([it]) => +it.data === +d).map(([, i]) => r.od + i);
+            const tytul = tego.length ? `${ws.s.t}: ${tego.map(i => etykieta(r.L[i])).join(", ")} (${fd(d)})` : `Czekasz na premierę (${fd(d)})`;
+            el += `<i class="${tego.length ? "kal-dz" : "kal-czek"}" style="left:${x(d) + 2}px;width:${W - 4}px${tego.length ? ";background:" + ws.kolor : ""}" title="${esc(tytul)}">${tego.length > 1 ? tego.length : ""}</i>`;
+          }
+        }
+      }
+      const bl = blokady.find(b => b.r === r && b.znika);
+      if (bl) el += `<i class="kal-x" style="left:${x(plusDni(bl.znika.data, 1))}px;width:${Math.max(W, x(r.ostBlok.do) - x(bl.znika.data))}px" title="${esc(`Znika z ${svName(bl.znika.sv)} ${fd(bl.znika.data)}`)}"></i>`;
+    }
+    return `<div class="kal-r"><div class="kal-l" title="${esc(ws.s.t)}"><i style="background:${ws.kolor}"></i>${esc(ws.s.t)}</div><div class="kal-t">${el}</div></div>`;
+  };
+  const wierszPlatformy = k => {
+    let el = "";
+    for (const o of k.okresy) {
+      const etyk = `${svName(k.sv)}${k.p ? " · " + k.p.plan : ""} · ${k.zero ? "0 zł" : cykleTxt(o.cykle, k.mies) + " · " + zl(o.koszt)}`;
+      const sz = x(o.do) - x(o.od) + W;
+      el += `<i class="kal-sub" style="left:${x(o.od)}px;width:${Math.max(3, sz - 1)}px" title="${esc(etyk + ` (${fd(o.od)} – ${fd(o.do)})`)}">${sz > 80 ? esc(etyk) : ""}</i>`;
+      // tydzień oglądania wychodzi poza koniec subskrypcji – ostrzeżenie (koszt liczymy wg początku tygodnia)
+      for (const r of o.wpisy) if (r.ostBlok.do > o.do && r.koniec <= o.do)
+        el += `<i class="kal-ost" style="left:${x(plusDni(o.do, 1))}px;width:${Math.max(3, x(r.ostBlok.do) - x(o.do))}px" title="Subskrypcja kończy się ${fd(o.do)}"></i>${caly ? "" : `<span class="kal-ost-t" style="left:${x(r.ostBlok.do) + W + 4}px">subskrypcja kończy się ${fdk(o.do)}</span>`}`;
+    }
+    return `<div class="kal-r sub"><div class="kal-l">${avatar(k.sv)} ${esc(svName(k.sv))}</div><div class="kal-t">${el}</div></div>`;
+  };
+  return `<div class="ek-card pl-kal" style="--lbl:${LBL}px"><div class="ek-card-hd"><h2>Kalendarz</h2>
+      <div class="ek-seg pl-zoom"><button type="button" data-akcja="pl-zoom" data-v="dni" aria-pressed="${!caly && !tyg}">Dni</button><button type="button" data-akcja="pl-zoom" data-v="tyg" aria-pressed="${tyg}">Tygodnie</button><button type="button" data-akcja="pl-zoom" data-v="caly" aria-pressed="${caly}">Cały plan</button></div>
+      <span class="meta pl-leg">${tyg ? '<i class="kal-dz l"></i> tydzień z odcinkami (liczba = ile odcinków)' : '<i class="kal-dz l"></i> dzień oglądania <i class="kal-tyg l"></i> tydzień oglądania'} <i class="kal-czek l"></i> czekasz na premierę
+      <i class="kal-ost l"></i> po końcu subskrypcji <i class="kal-x l"></i> po zniknięciu z platformy</span></div>
+    <div class="kal-scroll"><div class="kal${caly ? " caly" : tyg ? " tyg" : ""}" style="width:${dni * W + LBL}px">
+      <div class="kal-tlo" style="width:${dni * W}px">${tlo}</div>
+      <div class="kal-r gl"><div class="kal-l"></div><div class="kal-t">${glowa}</div></div>
+      ${caly ? "" : `<div class="kal-r dn${tyg ? " tg" : ""}"><div class="kal-l"></div><div class="kal-t">${dniH}</div></div>`}
+      ${wiersze.map(wierszSerialu).join("")}
+      ${w ? `<div class="kal-r sep"><div class="kal-l">Subskrypcje</div><div class="kal-t"></div></div>${w.platformy.map(wierszPlatformy).join("")}` : ""}
+    </div></div>
+    ${uciete ? `<p class="ek-note">Kalendarz pokazuje pierwsze ${caly || tyg ? "10 lat" : "3 lata"} planu.</p>` : ""}</div>`;
+}
+
+function ekranPlanu(){
+  const el = $("#planek");
+  if (!KONTO_GOTOWE) { el.innerHTML = '<p class="meta">Ładowanie…</p>'; return; }
+  if (!KONTO) {
+    el.innerHTML = `<a class="ek-back" href="#">← Wróć do katalogu</a><div class="ek-hero"><h2>Plan oglądania jest dla zalogowanych</h2>
+      <p>Zaloguj się, żeby zaplanować kilka seriali naraz i sprawdzić, ile zapłacisz za obejrzenie wszystkiego.</p>
+      ${typeof SUPABASE !== "undefined" && SUPABASE && location.protocol !== "file:" ? '<a class="ek-btn light" href="login.html">Zaloguj się</a>' : '<p>Logowanie działa tylko na stronie online.</p>'}</div>`;
+    return;
+  }
+  if (!PL.plan) {
+    el.innerHTML = PL.blad ? `<div class="ek-hero blok"><h2>Nie udało się wczytać planu</h2><p>${esc(PL.blad)}</p></div>` : '<p class="meta">Wczytywanie planu…</p>';
+    if (!PL.blad) wczytajPlan().then(ekranPlanu);
+    return;
+  }
+  const recs = harmonogramPlanu();
+  el.innerHTML = `<a class="ek-back" href="#">← Wróć do katalogu</a>
+    <div class="pl-hd"><h1>Mój plan oglądania</h1><span class="meta" id="pl-zapis">${esc(PL.zapis)}</span></div>
+    <div class="pl-grid">
+      <div class="pl-lista">${panelUstawienPlanu()}
+        ${recs.map(r => kartaWpisu(r, recs.length)).join("") || '<p class="meta">Plan jest pusty.</p>'}</div>
+      <div class="pl-prawa"><div id="pl-wynik">${panelWyniku(recs)}</div><div id="pl-kal">${kalendarzPlanu(recs)}</div></div>
+    </div>`;
+  przeliczWynik(recs);
+}
+// koszt liczymy chwilę po ostatniej zmianie; harmonogram i lista odświeżają się od razu
+function przeliczWynik(recs){
+  clearTimeout(PL.wynikTimer);
+  const licz = $("#pl-licz"); if (licz) licz.textContent = "przeliczanie…";
+  PL.wynikTimer = setTimeout(() => {
+    PL.wynik = optymalizuj(recs, ustawieniaPlanu());
+    const w = $("#pl-wynik"), k = $("#pl-kal");
+    if (w) w.innerHTML = panelWyniku(recs);
+    if (k) k.innerHTML = kalendarzPlanu(recs);
+  }, 500);
+}
+function odswiezPlan(){ const sc = window.scrollY; ekranPlanu(); window.scrollTo(0, sc); }
+
+// ---- akcje na ekranie planu ----
+$("#planek").addEventListener("click", async e => {
+  const b = e.target.closest("[data-akcja]"); if (!b) return;
+  const p = PL.poz.find(q => q.id === b.dataset.p), U = ustawieniaPlanu();
+  const rec = () => harmonogramPlanu().find(r => r.p === p);
+  switch (b.dataset.akcja) {
+    case "pl-usun":
+      if (!confirm("Usunąć ten serial z planu?")) return;
+      PL.poz = PL.poz.filter(q => q !== p); odswiezPlan();
+      try { await DB.usun(p.id); } catch (er) { PL.zapis = "Nie udało się usunąć – odśwież stronę"; }
+      zapiszKolejnosc(); return;
+    case "pl-auto": zapiszPoz(p, {start:null}); break;
+    case "pl-sesja": zapiszPoz(p, {sesja:Math.min(30, Math.max(1, (p.sesja || 1) + Number(b.dataset.v)))}); break;
+    case "pl-kolejne": { const r = rec(); zapiszPoz(p, doPol(r.L[r.od + r.maxN - 1], "do")); break; }
+    case "pl-domyslny": zapiszPoz(p, {do_sezon:null, do_odcinek:null}); break;
+    case "pl-wznow": {
+      const r = rec(), nast = r.L[r.od + r.n];
+      const wiersz = {plan_id:PL.plan.id, serial_id:p.serial_id, kolejnosc:PL.poz.length, ...doPol(nast, "od"),
+                      profil:p.profil, sesja:p.sesja};
+      try { PL.poz.push(await DB.dodaj(wiersz)); } catch (er) { alert("Nie udało się dodać: " + er.message); }
+      break;
+    }
+    case "pl-jez": PL.plan.ustawienia = {...U, [b.dataset.v]:!U[b.dataset.v]}; zapiszUstawienia(); break;
+    case "pl-jakosc": PL.plan.ustawienia = {...U, jakosc:Number(b.dataset.v)}; zapiszUstawienia(); break;
+    case "pl-zoom": PL.zoom = b.dataset.v; { const k = $("#pl-kal"); if (k) k.innerHTML = kalendarzPlanu(harmonogramPlanu()); } return;
+    default: return;
+  }
+  odswiezPlan();
+});
+$("#planek").addEventListener("change", e => {
+  const el = e.target.closest("[data-pole]"); if (!el) return;
+  const pole = el.dataset.pole, U = ustawieniaPlanu();
+  if (pole === "pl-mam") { PL.plan.ustawienia = {...U, mam:el.checked ? [...new Set([...U.mam, el.value])] : U.mam.filter(x => x !== el.value)}; zapiszUstawienia(); odswiezPlan(); return; }
+  if (pole === "pl-reklamy") { PL.plan.ustawienia = {...U, bezReklam:el.checked}; zapiszUstawienia(); odswiezPlan(); return; }
+  const p = PL.poz.find(q => q.id === el.dataset.p); if (!p) return;
+  const r = harmonogramPlanu().find(x => x.p === p), L = r.L;
+  switch (pole) {
+    case "od-s": { const i = L.findIndex(x => sezNr(x) === Number(el.value)); zapiszPoz(p, doPol(L[i], "od")); break; }
+    case "od-e": zapiszPoz(p, doPol(L[Number(el.value)], "od")); break;
+    case "od-nr": zapiszPoz(p, doPol(L[Math.min(L.length - 1, Math.max(0, Number(el.value) - 1))], "od")); break;
+    case "do-s": {
+      const sz = Number(el.value); let i = -1;
+      L.forEach((x, k) => { if (sezNr(x) === sz && x.pr !== "?" && k <= r.od + r.maxN - 1) i = k; });
+      if (i >= 0) zapiszPoz(p, doPol(L[i], "do")); break;
+    }
+    case "do-e": zapiszPoz(p, doPol(L[Number(el.value)], "do")); break;
+    case "do-nr": zapiszPoz(p, doPol(L[Math.min(L.length - 1, Math.max(0, Number(el.value) - 1))], "do")); break;
+    case "start": zapiszPoz(p, {start:el.value || null}); break;
+    case "profil": zapiszPoz(p, {profil:el.value}); break;
+    case "nr": przesun(p, Number(el.value) - 1); return;
+  }
+  // „do” przed „od” → wracamy do domyślnego zakresu
+  if (p.do_sezon != null) { const r2 = harmonogramPlanu().find(x => x.p === p); if (idxDo(r2.L, p.do_sezon, p.do_odcinek) < r2.od) zapiszPoz(p, {do_sezon:null, do_odcinek:null}); }
+  odswiezPlan();
+});
+function zapiszUstawienia(){
+  clearTimeout(zapiszUstawienia.t);
+  zapiszUstawienia.t = setTimeout(() => DB.ustawienia(PL.plan.id, PL.plan.ustawienia).catch(() => { PL.zapis = "Nie udało się zapisać ustawień"; }), 400);
+}
+function przesun(p, gdzie){
+  const z = PL.poz.indexOf(p); gdzie = Math.min(PL.poz.length - 1, Math.max(0, gdzie));
+  if (z < 0 || z === gdzie) { odswiezPlan(); return; }
+  PL.poz.splice(z, 1); PL.poz.splice(gdzie, 0, p);
+  zapiszKolejnosc(); odswiezPlan();
+}
+function zapiszKolejnosc(){ PL.poz.forEach((q, i) => { if (q.kolejnosc !== i) zapiszPoz(q, {kolejnosc:i}); }); }
+// przeciąganie wpisów
+let ciagniety = null;
+$("#planek").addEventListener("dragstart", e => { const a = e.target.closest(".pl-poz"); if (!a) return; ciagniety = a.dataset.id; a.classList.add("ciag"); e.dataTransfer.effectAllowed = "move"; });
+$("#planek").addEventListener("dragend", e => { const a = e.target.closest(".pl-poz"); if (a) a.classList.remove("ciag"); });
+$("#planek").addEventListener("dragover", e => { if (ciagniety && e.target.closest(".pl-poz")) e.preventDefault(); });
+$("#planek").addEventListener("drop", e => {
+  const a = e.target.closest(".pl-poz"); if (!a || !ciagniety) return;
+  e.preventDefault();
+  const p = PL.poz.find(q => q.id === ciagniety), cel = PL.poz.findIndex(q => q.id === a.dataset.id);
+  ciagniety = null; if (p && cel >= 0) przesun(p, cel);
+});
+
+// ---- „Dodaj do planu” (ekran oglądania i okno serialu) ----
+function przyciskPlanu(s, zEkranu){
+  if (KONTO_GOTOWE && !KONTO) return typeof SUPABASE !== "undefined" && SUPABASE && location.protocol !== "file:"
+    ? `<a class="pl-dodaj secondary" href="login.html">Zaloguj się, żeby planować</a>` : "";
+  if (!KONTO) return "";
+  return `<button type="button" class="pl-dodaj" data-akcja="pl-dodaj" data-serial="${esc(s.id)}" data-ekran="${zEkranu ? 1 : ""}">+ Dodaj do planu</button>`;
+}
+async function dodajDoPlanu(s, zEkranu){
+  if (!PL.plan) await wczytajPlan();
+  if (!PL.plan) { alert("Nie udało się wczytać planu: " + (PL.blad || "")); return; }
+  if (PL.poz.some(q => q.serial_id === s.id)) { pokazOknoPlanu(s, true); return; }
+  const L = odcinki(s);
+  const wiersz = {plan_id:PL.plan.id, serial_id:s.id, kolejnosc:PL.poz.length, profil:P.profil, sesja:P.sesja[P.profil]};
+  if (zEkranu && L.length) {
+    Object.assign(wiersz, doPol(L[Math.min(E.od, L.length - 1)], "od"));
+    if (E.do != null) Object.assign(wiersz, doPol(L[Math.min(E.do, L.length - 1)], "do"));
+  }
+  try { PL.poz.push(await DB.dodaj(wiersz)); pokazOknoPlanu(s, false); }
+  catch (er) { alert("Nie udało się dodać do planu: " + er.message); }
+}
+function pokazOknoPlanu(s, juz){
+  const d = $("#pl-dlg");
+  d.innerHTML = `<div class="pl-okno"><h3>${juz ? `„${esc(s.t)}” jest już w Twoim planie` : `Dodano „${esc(s.t)}” do planu`}</h3>
+    <p class="meta">${juz ? "Żeby obejrzeć dalszą część później, użyj w planie przycisku „Wznów oglądanie”." : "Ustawisz tam start, tempo i zakres odcinków."}</p>
+    <div class="pl-okno-btn"><button type="button" class="ek-btn light2" data-akcja="pl-szukaj">Szukaj dalej</button>
+      <a class="ek-btn" href="#plan" data-akcja="pl-idz">Przejdź do planu</a></div></div>`;
+  if ($("#dlg").open) $("#dlg").close();
+  d.showModal();
+}
+$("#pl-dlg").addEventListener("click", e => {
+  const b = e.target.closest("[data-akcja]");
+  if (e.target === $("#pl-dlg") || (b && b.dataset.akcja === "pl-szukaj")) { $("#pl-dlg").close(); if (b) location.hash = ""; }
+  else if (b && b.dataset.akcja === "pl-idz") $("#pl-dlg").close();
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-akcja=pl-dodaj]"); if (!b) return;
+  const s = byId[b.dataset.serial]; if (s) dodajDoPlanu(s, !!b.dataset.ekran);
+});
+function odswiezPrzyciskiPlanu(){
+  document.querySelectorAll("[data-plan-miejsce]").forEach(m => { const s = byId[m.dataset.planMiejsce]; if (s) m.innerHTML = przyciskPlanu(s, m.dataset.ekran === "1"); });
+}
+document.addEventListener("cenflix-konto", e => {
+  const d = e.detail || {};
+  KONTO = d.user ? {sb:d.sb, user:d.user} : null; KONTO_GOTOWE = true;
+  PL.plan = null; PL.poz = []; PL.wynik = null; PL.blad = null;
+  odswiezPrzyciskiPlanu();
+  if (location.hash === "#plan") trasa();
+});
+
+// ---- przełączanie katalog ↔ ekran ↔ plan ----
+const TYTUL = document.title;
+let zakladka = "katalog", przewiniecie = 0;
+function trasa(){
+  const m = location.hash.match(/^#serial\/(.+)$/);
+  const s = m ? byId[decodeURIComponent(m[1])] : null;
+  const plan = location.hash === "#plan";
+  const wEkranie = !$("#ekran").hidden || !$("#planek").hidden;
+  if ((s || plan) && !wEkranie) przewiniecie = window.scrollY;
+  $("#ekran").hidden = !s;
+  $("#planek").hidden = !plan;
+  $("main").hidden = !!s || plan; $(".tabs").hidden = !!s || plan;
+  $("#filters").hidden = !!s || plan || zakladka !== "katalog";
+  if (plan) {
+    if ($("#dlg").open) $("#dlg").close();
+    ekranPlanu(); window.scrollTo(0, 0);
+    document.title = "Mój plan oglądania";
+  } else if (s) {
+    if ($("#dlg").open) $("#dlg").close();
+    ekran(s); window.scrollTo(0, 0);
+    document.title = `${s.t} – plan oglądania`;
+  } else {
+    document.title = TYTUL;
+    if (wEkranie) window.scrollTo(0, przewiniecie);
+  }
+}
+window.addEventListener("hashchange", trasa);
+$("#dlg").addEventListener("click", e => {   // ten sam serial już otwarty na ekranie → tylko zamknij okno
+  const a = e.target.closest(".ek-cta");
+  if (a && a.getAttribute("href") === location.hash) { e.preventDefault(); $("#dlg").close(); }
+});
 $("#dlg").addEventListener("click", e => { if (e.target === $("#dlg")) $("#dlg").close(); });
+
+
+let lastFilterScrollY = window.scrollY;
+window.addEventListener("scroll", () => {
+    const scrollY = window.scrollY;
+    if (!filterMenuManuallyOpened && scrollY > lastFilterScrollY + 8 && scrollY > 120) {
+        setFilterMenu(false);
+    }
+    lastFilterScrollY = scrollY;
+
+    if (
+        document.documentElement.scrollTop +
+        document.documentElement.clientHeight >=
+        document.documentElement.scrollHeight
+    ) {
+        getInformation();
+    }
+});
+getInformation();
 
 // ---- nowości i zapowiedzi ----
 function opisZmiany(h){
@@ -376,13 +1805,64 @@ $("#n-zap").textContent = D.s.reduce((n, s) => n + s.z.length, 0) || "";
 
 document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
   document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t));
-  const tab = t.dataset.tab;
+  const tab = t.dataset.tab; zakladka = tab;
   $("#view-katalog").hidden = tab !== "katalog"; $("#filters").hidden = tab !== "katalog";
   $("#view-nowosci").hidden = tab !== "nowosci"; $("#view-zapowiedzi").hidden = tab !== "zapowiedzi";
   if (tab === "nowosci") nowosci(); if (tab === "zapowiedzi") zapowiedzi();
 });
 
 render();
+trasa();
+})();
+</script>
+<script>
+// ---- konto (Supabase) ----
+// Ustawienia wstawia generuj_strone.py z config.json. Gdy ich brak albo strona jest
+// otwarta z dysku (plik z Releases), przycisk logowania się nie pokazuje.
+const SUPABASE = /*__SUPABASE__*/null;
+(function(){
+"use strict";
+const box = document.getElementById("konto");
+const powiadom = (sb, user) => document.dispatchEvent(new CustomEvent("cenflix-konto", {detail:{sb, user}}));
+if (!SUPABASE || location.protocol === "file:") { powiadom(null, null); return; }
+
+function pokaz(sb, user){
+  box.textContent = "";
+  if (user) {
+    const m = user.user_metadata || {};
+    const imie = m.display_name || m.full_name || m.name || user.email || "użytkownik";
+    const info = document.createElement("span");
+    info.append("Zalogowano jako ");
+    const b = document.createElement("b"); b.textContent = imie; info.append(b);
+    const wyloguj = document.createElement("button");
+    wyloguj.type = "button"; wyloguj.textContent = "Wyloguj się";
+    wyloguj.onclick = async () => { wyloguj.disabled = true; await sb.auth.signOut(); pokaz(sb, null); };
+    const plan = document.createElement("a");
+    plan.href = "#plan"; plan.textContent = "Mój plan";
+    box.append(info, plan, wyloguj);
+  } else {
+    const a = document.createElement("a");
+    a.href = "login.html"; a.textContent = "Zaloguj się";
+    const rejestracja = document.createElement("a");
+    rejestracja.href = "rejestracja.html"; rejestracja.textContent = "Utwórz konto";
+    rejestracja.className = "secondary";
+    box.append(a, rejestracja);
+  }
+  box.hidden = false;
+  powiadom(sb, user);
+}
+
+const s = document.createElement("script");
+s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+s.onload = async () => {
+  try {
+    const sb = window.supabase.createClient(SUPABASE.url, SUPABASE.klucz);
+    const { data } = await sb.auth.getSession();
+    pokaz(sb, data.session && data.session.user);
+  } catch (e) { console.warn("Logowanie niedostępne:", e); powiadom(null, null); }
+};
+s.onerror = () => { console.warn("Nie udało się wczytać biblioteki Supabase."); powiadom(null, null); };
+document.head.appendChild(s);
 })();
 </script>
 </body>

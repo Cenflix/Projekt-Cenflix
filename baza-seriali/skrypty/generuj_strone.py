@@ -10,7 +10,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wspolne import KATALOG, log, otworz_baze, stan_get, teraz, wczytaj_konfiguracje  # noqa: E402
 
 SZABLON = os.path.join(KATALOG, "szablon", "strona.html")
+PLANY = os.path.join(KATALOG, "plany.json")
 WYJSCIE = os.environ.get("SERIALE_HTML", os.path.join(KATALOG, "seriale.html"))
+SZABLON_LOGOWANIA = os.path.join(KATALOG, "szablon", "login.html")
+WYJSCIE_LOGOWANIA = os.path.join(os.path.dirname(os.path.abspath(WYJSCIE)), "login.html")
+SZABLON_REJESTRACJI = os.path.join(KATALOG, "szablon", "rejestracja.html")
+WYJSCIE_REJESTRACJI = os.path.join(os.path.dirname(os.path.abspath(WYJSCIE)), "rejestracja.html")
 
 JEZYKI = {
     "pol": "polski", "eng": "angielski", "deu": "niemiecki", "ger": "niemiecki", "fra": "francuski",
@@ -50,6 +55,29 @@ def main():
     for r in db.execute("SELECT * FROM zapowiedzi"):
         zap.setdefault(r["serial_id"], []).append(r)
     tm = {r["serial_id"]: r for r in db.execute("SELECT * FROM tmdb")}
+    sez = {}
+    for r in db.execute("SELECT * FROM sezony ORDER BY serial_id, sezon"):
+        sez.setdefault(r["serial_id"], []).append(r)
+    em = {r["serial_id"]: r for r in db.execute("SELECT * FROM emisja")}
+    dzis = datetime.now(timezone.utc).date().isoformat()
+
+    def sezony_strony(serial_id):
+        """sz: odcinki w każdym sezonie; pr: nadchodzące premiery [sezon, odcinek, data|null]; st: e/k."""
+        lista = sez.get(serial_id) or []
+        e = em.get(serial_id)
+        st = None
+        if e and e["status"]:
+            st = "k" if e["status"] in ("Ended", "Canceled") else "e"
+        sz = [r["odcinki"] or 0 for r in lista] or None
+        pr = []
+        if e and e["w_emisji"]:
+            for r in lista:
+                daty = json.loads(r["premiery"]) if r["premiery"] else []
+                ost_znana = max((i for i, p in enumerate(daty) if p and p < dzis), default=-1)
+                for i, p in enumerate(daty):
+                    if (p and p >= dzis) or (p is None and i > ost_znana):
+                        pr.append([r["sezon"], i + 1, p])
+        return sz, pr or None, st
 
     jezyki_uzyte, dostawcy, kraje = {}, {}, {}
 
@@ -99,6 +127,7 @@ def main():
                   for z in zap.get(s["id"], [])],
             "w": mapa or None,
         })
+        seriale[-1]["sz"], seriale[-1]["pr"], seriale[-1]["st"] = sezony_strony(s["id"])
 
     widoczne = {s["id"] for s in seriale}
     historia = [{"dt": h["data"], "id": h["serial_id"], "s": h["serwis"], "e": h["zdarzenie"],
@@ -121,15 +150,48 @@ def main():
     }
     with open(SZABLON, encoding="utf-8") as f:
         szablon = f.read()
+    with open(PLANY, encoding="utf-8") as f:
+        plany = json.load(f)
     znacznik = "/*__DANE__*/null"
     if znacznik not in szablon:
         sys.exit("W szablonie brakuje znacznika /*__DANE__*/null")
     json_txt = json.dumps(dane, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    html = szablon.replace(znacznik, json_txt, 1)
+    znacznik_planow = "/*__PLANY__*/null"
+    if znacznik_planow not in szablon:
+        sys.exit("W szablonie brakuje znacznika /*__PLANY__*/null")
+    plany_txt = json.dumps(plany, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    html = szablon.replace(znacznik, json_txt, 1).replace(znacznik_planow, plany_txt, 1)
+    html = wstaw_supabase(html, cfg)
     with open(WYJSCIE, "w", encoding="utf-8") as f:
         f.write(html)
     log(f"Zapisano {WYJSCIE}: {len(seriale)} seriali, {len(historia)} wpisów historii, "
         f"{len(html) / 1e6:.1f} MB")
+
+    with open(SZABLON_LOGOWANIA, encoding="utf-8") as f:
+        login = wstaw_supabase(f.read(), cfg)
+    with open(WYJSCIE_LOGOWANIA, "w", encoding="utf-8") as f:
+        f.write(login)
+    log(f"Zapisano {WYJSCIE_LOGOWANIA}" + ("" if supabase_json(cfg) != "null"
+                                           else " (Supabase nieskonfigurowany – logowanie ukryte)"))
+
+    with open(SZABLON_REJESTRACJI, encoding="utf-8") as f:
+        rejestracja = wstaw_supabase(f.read(), cfg)
+    with open(WYJSCIE_REJESTRACJI, "w", encoding="utf-8") as f:
+        f.write(rejestracja)
+    log(f"Zapisano {WYJSCIE_REJESTRACJI}" + ("" if supabase_json(cfg) != "null"
+                                               else " (Supabase nieskonfigurowany)"))
+
+
+def supabase_json(cfg):
+    sb = cfg.get("supabase") or {}
+    if not (sb.get("url") and sb.get("klucz")):
+        return "null"
+    return json.dumps({"url": sb["url"], "klucz": sb["klucz"]}).replace("</", "<\\/")
+
+
+def wstaw_supabase(html, cfg):
+    """Wstawia publiczny adres i klucz Supabase w znacznik /*__SUPABASE__*/null."""
+    return html.replace("/*__SUPABASE__*/null", supabase_json(cfg), 1)
 
 
 if __name__ == "__main__":

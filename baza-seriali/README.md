@@ -48,11 +48,28 @@ Zużycie widać w podsumowaniu każdego uruchomienia (zakładka Actions). TMDB n
 | `tmdb` | tylko dane z TMDB | nie |
 | `tylko_strona` | tylko generuje stronę od nowa (np. po zmianie szablonu) | nie |
 
+## Sezony, odcinki i premiery
+
+Z TMDB pobieramy też liczbę odcinków w każdym sezonie, daty premier odcinków i status serialu
+(w emisji / zakończony) – tabele `sezony` i `emisja`. Na stronie każdy serial ma pola `sz` (odcinki w sezonach),
+`pr` (nadchodzące premiery: sezon, odcinek, data) i `st` (`e` = w emisji, `k` = zakończony).
+Seriale w emisji są odświeżane co `tmdb_odswiezanie_w_emisji_co_dni` (domyślnie 7), pozostałe co 30 dni.
+
+**Jednorazowo po wprowadzeniu tej zmiany** uruchom workflow w trybie `tmdb` dwa razy (jedno uruchomienie
+pobiera do 3000 seriali). Tryb `tmdb` nie zużywa limitu Streaming Availability.
+
 ## Zmiana ustawień (`config.json`)
 
 - `serwisy` – lista serwisów. Podsumowanie uruchomienia pokazuje wszystkie serwisy, które API obsługuje w Polsce.
 - `limit_zapytan_miesiecznie` – twardy limit zapytań.
 - `pelne_odswiezenie_co_dni` – jak często robić pełne pobranie.
+
+## Ceny planów w porównywarce
+
+Ceny używane przez kalkulator na stronie GitHub Pages znajdują się w `plany.json`.
+Plik został przepisany z `Plany_Streamingowe.xlsx`; arkusz nie zawiera daty
+weryfikacji, więc strona pokazuje tę informację jako brakującą. Zmiana `plany.json`
+uruchamia workflow, który generuje i publikuje stronę bez pobierania danych katalogowych.
 
 ## Zmiana nazwy folderu
 
@@ -66,6 +83,37 @@ export SA_API_KEY=...  TMDB_API_KEY=...
 python skrypty/aktualizuj.py
 python skrypty/generuj_strone.py
 ```
+
+## Strona na GitHub Pages i logowanie
+
+Każde uruchomienie workflow publikuje stronę pod adresem **https://cenflix.github.io/Projekt-Cenflix/**:
+`seriale.html` jako `index.html`, `login.html` (strona logowania) oraz `rejestracja.html`.
+Zmiany szablonu i formularzy uruchamiają publikację strony bez aktualizacji katalogu ani zużycia limitu API.
+Pliki w Releases zostają bez zmian.
+
+**Jednorazowo:** Settings → Pages → Build and deployment → Source: **GitHub Actions**,
+potem Actions → Aktualizacja bazy seriali → Run workflow (tryb `tylko_strona`).
+
+Logowanie i rejestracja obsługuje [Supabase](https://supabase.com) (darmowy plan). Dopóki `supabase` w
+`config.json` jest puste, odnośniki do kont są ukryte. Display name i opcjonalny telefon trafiają do metadanych
+użytkownika; telefon nie jest weryfikowany, a potwierdzenie hasła służy wyłącznie walidacji formularza.
+W pliku pobranym z Releases i otwartym z dysku funkcje konta są ukryte.
+
+### Konfiguracja Supabase (jednorazowo)
+
+1. Załóż konto i nowy projekt na supabase.com (region np. Frankfurt).
+2. W ustawieniach **Authentication** włącz dostawcę **Email** i **Allow new users to sign up**,
+   a następnie wyłącz **Confirm email**. Formularz blokuje wysłanie rejestracji, jeśli potwierdzanie
+   e-maila jest nadal włączone.
+3. **Authentication → URL Configuration → Site URL**: `https://cenflix.github.io/Projekt-Cenflix/`.
+   Dodaj ten adres także do dozwolonych przekierowań.
+4. **Project Settings → API** (lub **API Keys**): skopiuj **Project URL** i klucz publiczny
+   (**publishable** albo **anon public** – NIE `service_role`/`secret`) i wpisz do `config.json`:
+   ```json
+   "supabase": {"url": "https://xxxx.supabase.co", "klucz": "sb_publishable_..."}
+   ```
+   Ten klucz jest z założenia publiczny i trafia do kodu strony. Klucza `service_role`/`secret` nigdy nie wpisuj.
+5. Uruchom workflow w trybie `tylko_strona` (albo wypchnij zmianę szablonu, aby uruchomić publikację strony).
 
 ## Źródła danych i regulamin
 

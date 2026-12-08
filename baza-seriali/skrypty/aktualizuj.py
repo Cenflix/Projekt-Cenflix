@@ -16,6 +16,7 @@ import argparse
 import json
 import os
 import statistics
+from datetime import date, timedelta
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -181,18 +182,65 @@ def pobierz_zmiany(db, sa, cfg, serwisy):
             "zapowiedzi": len(nowe_zapowiedzi)}
 
 
+def zapisz_sezony(db, tmdb, nr, serial_id, d, pobrane):
+    """Liczba odcinków w każdym sezonie, daty premier odcinków i status emisji.
+
+    Odpowiedź /tv/{id} zawiera już sezony 1..pobrane (append_to_response). Dociągamy brakujące:
+    nowo ogłoszone sezony oraz sezony powyżej 19. – te tylko, gdy są świeże (premiera w ostatnich 2 latach
+    albo nieznana), bo starszych dat nie potrzebujemy do planowania."""
+    dzis = date.today()
+    lista = [s for s in d.get("seasons") or [] if (s.get("season_number") or 0) > 0]
+    brak = []
+    for s in lista:
+        n = s["season_number"]
+        if d.get(f"season/{n}") is not None:
+            continue
+        ad = s.get("air_date")
+        if n <= 19 or not ad or ad >= (dzis - timedelta(days=730)).isoformat():
+            brak.append(n)
+    for i in range(0, len(brak), 20):     # TMDB przyjmuje do 20 dodatków w jednym zapytaniu
+        czesc = brak[i:i + 20]
+        extra = tmdb.get(f"/tv/{nr}", {"append_to_response": ",".join(f"season/{n}" for n in czesc)})
+        for n in czesc:
+            if extra and extra.get(f"season/{n}") is not None:
+                d[f"season/{n}"] = extra[f"season/{n}"]
+    db.execute("DELETE FROM sezony WHERE serial_id=?", (serial_id,))
+    przyszle = nieznane = False
+    for s in lista:
+        n = s["season_number"]
+        szczegoly = d.get(f"season/{n}")
+        premiery = None
+        if szczegoly is not None:
+            premiery = [e.get("air_date") or None for e in szczegoly.get("episodes", [])]
+            przyszle = przyszle or any(p and p >= dzis.isoformat() for p in premiery)
+            nieznane = nieznane or any(p is None for p in premiery)
+        odcinki = len(premiery) if premiery else s.get("episode_count")
+        db.execute("INSERT INTO sezony(serial_id, sezon, odcinki, premiery) VALUES(?,?,?,?)",
+                   (serial_id, n, odcinki, json.dumps(premiery) if premiery is not None else None))
+    status = d.get("status")
+    w_emisji = 1 if (status in ("Returning Series", "In Production", "Planned") or przyszle
+                     or (nieznane and status not in ("Ended", "Canceled"))) else 0
+    db.execute("INSERT OR REPLACE INTO emisja(serial_id, status, w_emisji) VALUES(?,?,?)",
+               (serial_id, status, w_emisji))
+
+
 def aktualizuj_tmdb(db, cfg, klucz):
     tmdb = TMDB(klucz, cfg["tmdb_jezyk"])
     granica = teraz() - cfg["tmdb_odswiezanie_co_dni"] * DZIEN
+    # seriale w emisji odświeżamy częściej, żeby daty premier nowych odcinków były aktualne
+    granica_emisji = teraz() - cfg.get("tmdb_odswiezanie_w_emisji_co_dni", 7) * DZIEN
     wiersze = db.execute("""
         SELECT s.id, s.tmdb_id, s.sezony FROM seriale s
         LEFT JOIN tmdb t ON t.serial_id = s.id
+        LEFT JOIN emisja e ON e.serial_id = s.id
         WHERE (EXISTS (SELECT 1 FROM dostepnosc d WHERE d.serial_id = s.id)
                OR EXISTS (SELECT 1 FROM zapowiedzi z WHERE z.serial_id = s.id))
           AND s.tmdb_id LIKE 'tv/%'
-          AND (t.serial_id IS NULL OR t.pobrano < ? OR IFNULL(t.sezony_przy_pobraniu, -1) != IFNULL(s.sezony, -1))
-        ORDER BY (t.serial_id IS NOT NULL), IFNULL(s.popularnosc, 999999)
-        LIMIT ?""", (granica, cfg["tmdb_max_seriali_na_uruchomienie"])).fetchall()
+          AND (t.serial_id IS NULL OR e.serial_id IS NULL OR t.pobrano < ?
+               OR (e.w_emisji = 1 AND t.pobrano < ?)
+               OR IFNULL(t.sezony_przy_pobraniu, -1) != IFNULL(s.sezony, -1))
+        ORDER BY (t.serial_id IS NOT NULL), (e.serial_id IS NOT NULL), IFNULL(s.popularnosc, 999999)
+        LIMIT ?""", (granica, granica_emisji, cfg["tmdb_max_seriali_na_uruchomienie"])).fetchall()
     log(f"TMDB: do pobrania {len(wiersze)} seriali")
     zrobione = bledy = 0
     for i, r in enumerate(wiersze, 1):
@@ -214,7 +262,14 @@ def aktualizuj_tmdb(db, cfg, klucz):
         if d is None:
             db.execute("INSERT OR REPLACE INTO tmdb(serial_id, pobrano, sezony_przy_pobraniu) VALUES(?,?,?)",
                        (r["id"], teraz(), r["sezony"]))
+            db.execute("INSERT OR REPLACE INTO emisja(serial_id, status, w_emisji) VALUES(?,?,0)", (r["id"], None))
             continue
+        try:
+            zapisz_sezony(db, tmdb, nr, r["id"], d, sezony)
+        except BladKlucza:
+            raise
+        except Exception as e:      # brak szczegółów sezonów nie przekreśla reszty danych
+            log(f"   TMDB: sezony {r['tmdb_id']} niekompletne ({type(e).__name__}: {e})")
         dlugosci = [e["runtime"] for n in range(1, sezony + 1)
                     for e in (d.get(f"season/{n}") or {}).get("episodes", []) if e.get("runtime")]
         if not dlugosci:

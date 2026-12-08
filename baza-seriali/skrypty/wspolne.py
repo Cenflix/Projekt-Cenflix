@@ -122,6 +122,20 @@ CREATE TABLE IF NOT EXISTS tmdb (
     sezony_przy_pobraniu INTEGER
 );
 
+CREATE TABLE IF NOT EXISTS sezony (
+    serial_id   TEXT NOT NULL,
+    sezon       INTEGER NOT NULL,
+    odcinki     INTEGER,                 -- liczba odcinków w sezonie (TMDB)
+    premiery    TEXT,                    -- JSON: data premiery każdego odcinka "RRRR-MM-DD" (null = nieznana)
+    PRIMARY KEY (serial_id, sezon)
+);
+
+CREATE TABLE IF NOT EXISTS emisja (
+    serial_id   TEXT PRIMARY KEY,
+    status      TEXT,                    -- status z TMDB: Returning Series / Ended / Canceled / In Production / Planned
+    w_emisji    INTEGER                  -- 1 = pojawią się jeszcze nowe odcinki
+);
+
 CREATE TABLE IF NOT EXISTS stan (
     klucz   TEXT PRIMARY KEY,
     wartosc TEXT
