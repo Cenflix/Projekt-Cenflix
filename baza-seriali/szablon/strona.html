@@ -94,6 +94,15 @@ select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;backgrou
 .skala .kr:first-child em{transform:translateX(-9px)}
 .skala .kr:last-child em{transform:translateX(calc(-100% + 9px))}
 .dual{position:relative;width:100%;height:22px}
+.f-tog{display:inline-flex;align-items:center;gap:7px;flex:none;width:150px;margin-bottom:1px;padding:4px 10px 4px 5px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.f-tog .sw{position:relative;width:26px;height:15px;border-radius:999px;background:var(--line);transition:background .15s}
+.f-tog .sw::after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:var(--panel);transition:left .15s}
+.f-tog[aria-pressed="true"]{color:var(--ink)}
+.f-tog[aria-pressed="true"] .sw{background:var(--ink)}
+.f-tog[aria-pressed="true"] .sw::after{left:13px}
+.badges-r{position:absolute;right:6px;top:6px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.b.brak{color:rgba(255,255,255,.8);display:inline-flex;align-items:center;padding:3px 6px}
+.b.brak svg{width:13px;height:13px;display:block}
 .dual .tor,.dual .zakres{position:absolute;top:9px;height:4px;border-radius:2px;left:0;right:0;background:var(--line)}
 .dual .zakres{background:var(--accent);right:auto}
 .dual input{position:absolute;inset:0;width:100%;height:22px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
@@ -431,8 +440,10 @@ footer p{margin:4px 0}
       <div class="f-pole"><span class="f-et">Status</span><div class="f-seg" data-pole="status"><button type="button" data-v="" aria-pressed="true">Wszystkie</button><button type="button" data-v="e" aria-pressed="false">W emisji</button><button type="button" data-v="k" aria-pressed="false">Zakończone</button></div></div>
     </div>
     <div class="row f-suwak" id="f-wiek"><span class="f-et">Granica wiekowa <b id="wiek-txt"></b></span>
+      <button type="button" class="f-tog" data-tog="bezWieku" aria-pressed="true" title="Seriale bez oznaczenia wieku: pokaż lub ukryj"><i class="sw"></i>bez oznaczenia</button>
       <div class="dual-box"><div class="skala"></div><div class="dual"><i class="tor"></i><i class="zakres"></i><input type="range" min="0" max="4" step="1" value="0" aria-label="Granica wiekowa od"><input type="range" min="0" max="4" step="1" value="4" aria-label="Granica wiekowa do"></div></div></div>
     <div class="row f-suwak" id="f-ocena"><span class="f-et">Ocena <b id="ocena-txt"></b></span>
+      <button type="button" class="f-tog" data-tog="bezOceny" aria-pressed="true" title="Seriale bez oceny: pokaż lub ukryj"><i class="sw"></i>nieocenione</button>
       <div class="dual-box"><div class="skala"></div><div class="dual"><i class="tor"></i><i class="zakres"></i><input type="range" min="0" max="10" step="0.5" value="0" aria-label="Ocena od"><input type="range" min="0" max="10" step="0.5" value="10" aria-label="Ocena do"></div></div></div>
     <div class="row">
       <span class="chip" role="button" tabindex="0" aria-pressed="false" data-f="plAudio">Polskie audio</span>
@@ -531,7 +542,7 @@ $("#sub").textContent = `${D.meta.liczba.toLocaleString("pl-PL")} ${odm(D.meta.l
 
 // ---- filtry ----
 const ANIMACJA = "Animacja", PROGI_WIEKU = [0, 7, 12, 16, 18];
-const F = {q:"", gat:new Set(), gatTryb:"lub", rodzaj:"", status:"", wiek:[0, 4], ocena:[0, 10], sort:"pop", svc:new Set(), plAudio:false, plSubs:false, uhd:false, multi:false, leaving:false};
+const F = {q:"", gat:new Set(), gatTryb:"lub", rodzaj:"", status:"", wiek:[0, 4], ocena:[0, 10], bezWieku:true, bezOceny:true, sort:"pop", svc:new Set(), plAudio:false, plSubs:false, uhd:false, multi:false, leaving:false};
 // „Animacja” nie jest na liście gatunków – obsługuje ją filtr „Rodzaj”
 const gatunki = [...new Set(D.s.flatMap(s => s.g))].filter(g => g !== ANIMACJA).sort((a,b) => a.localeCompare(b,"pl"));
 $("#gat-lista").innerHTML = gatunki.map(g => `<span class="chip" role="button" tabindex="0" aria-pressed="false" data-gat="${esc(g)}">${esc(g)}</span>`).join("");
@@ -591,10 +602,15 @@ function suwak(pole, klucz, opis, podpis){
   return pokaz;
 }
 const wiekTxt = i => PROGI_WIEKU[i] ? PROGI_WIEKU[i] + "+" : "bez ograniczeń";
-suwak($("#f-wiek"), "wiek", (lo, hi) => lo === 0 && hi === 4 ? "wszystkie" : lo === hi ? wiekTxt(lo) : `${wiekTxt(lo)} – ${wiekTxt(hi)}`,
+const pokazWiek = suwak($("#f-wiek"), "wiek", (lo, hi) => lo === 0 && hi === 4 ? (F.bezWieku ? "wszystkie" : "wszystkie z oznaczeniem") : lo === hi ? wiekTxt(lo) : `${wiekTxt(lo)} – ${wiekTxt(hi)}`,
   v => v === 0 ? "bez ogr." : PROGI_WIEKU[v] + "+");
-suwak($("#f-ocena"), "ocena", (lo, hi) => lo === 0 && hi === 10 ? "wszystkie" : `${String(lo).replace(".", ",")} – ${String(hi).replace(".", ",")}`,
+const pokazOcene = suwak($("#f-ocena"), "ocena", (lo, hi) => lo === 0 && hi === 10 ? (F.bezOceny ? "wszystkie" : "wszystkie oceniane") : `${String(lo).replace(".", ",")} – ${String(hi).replace(".", ",")}`,
   v => Number.isInteger(v) ? String(v) : null);   // połówki: krótsza kreska bez liczby
+document.querySelectorAll("#filters .f-tog").forEach(t => t.onclick = () => {
+  F[t.dataset.tog] = !F[t.dataset.tog];
+  t.setAttribute("aria-pressed", F[t.dataset.tog]);
+  pokazWiek(); pokazOcene(); render();
+});
 if (!D.s.some(s => s.a != null)) {   // dane wiekowe pojawią się po pierwszej aktualizacji z nowym skryptem
   $("#f-wiek").classList.add("off");
   $("#f-wiek").title = "Granice wiekowe pojawią się po najbliższej aktualizacji danych";
@@ -613,7 +629,7 @@ $("#filter-toggle").onclick = () => {
   setFilterMenu(open, true);
 };
 
-// bez oznaczenia / bez oceny: widoczne tylko, gdy suwak obejmuje cały zakres
+// bez oznaczenia / bez oceny: o widoczności decydują przełączniki obok suwaków, niezależnie od zakresu
 const wiekWszystkie = () => F.wiek[0] === 0 && F.wiek[1] === 4;
 const ocenaWszystkie = () => F.ocena[0] === 0 && F.ocena[1] === 10;
 function filtruj(){
@@ -623,14 +639,14 @@ function filtruj(){
     (!F.gat.size || (F.gatTryb === "i" ? [...F.gat].every(g => s.g.includes(g)) : [...F.gat].some(g => s.g.includes(g)))) &&
     (!F.rodzaj || (F.rodzaj === "anim") === s.g.includes(ANIMACJA)) &&
     (!F.status || s.st === F.status) &&
-    (wiekWszystkie() || (s.a != null && s.a >= PROGI_WIEKU[F.wiek[0]] && s.a <= PROGI_WIEKU[F.wiek[1]])) &&
-    (ocenaWszystkie() || (s.r != null && s.r / 10 >= F.ocena[0] && s.r / 10 <= F.ocena[1])) &&
+    (s.a == null ? F.bezWieku : wiekWszystkie() || (s.a >= PROGI_WIEKU[F.wiek[0]] && s.a <= PROGI_WIEKU[F.wiek[1]])) &&
+    (!s.r ? F.bezOceny : ocenaWszystkie() || (s.r / 10 >= F.ocena[0] && s.r / 10 <= F.ocena[1])) &&
     (!F.svc.size || [...F.svc].some(x => s._svc.has(x))) &&
     (!F.plAudio || s._plA) && (!F.plSubs || s._plS) && (!F.uhd || s._uhd) &&
     (!F.multi || s._svc.size > 1) && (!F.leaving || s._leave));
   const cmp = {
     pop: (a,b) => (a.p ?? 1e9) - (b.p ?? 1e9),
-    rating: (a,b) => (b.r ?? -1) - (a.r ?? -1),
+    rating: (a,b) => (b.r || -1) - (a.r || -1),      // r = 0 → nieocenione, na końcu
     new: (a,b) => (b.y[1] || b.y[0] || 0) - (a.y[1] || a.y[0] || 0),
     az: (a,b) => a.t.localeCompare(b.t, "pl"),
     added: (a,b) => b._added - a._added,
@@ -645,10 +661,14 @@ function poster(s){
 }
 function lata(s){ const [a,b] = s.y; return a ? (b && b !== a ? `${a}–${b}` : `${a}`) : ""; }
 function dlugosc(s){ return s.rt ? `${s.rt[0]} min` : ""; }
+const ocenaTxt = s => (s.r / 10).toFixed(1).replace(".", ",");
+const MAMY_WIEK = D.s.some(s => s.a != null);   // przed pierwszym pobraniem granic wiekowych nie pokazujemy „?” na każdym plakacie
 function karta(s){
   const badges = [s._plA ? '<span class="b pl">PL audio</span>' : "", s._plS && !s._plA ? '<span class="b">PL napisy</span>' : "", s._uhd ? '<span class="b">4K</span>' : ""].join("");
   const meta = [lata(s), s.se ? `${s.se} sez.` : "", s.ep ? `${s.ep} odc.` : "", dlugosc(s)].filter(Boolean).join(" · ");
-  return `<button class="card" data-id="${esc(s.id)}">${poster(s)}<div class="badges">${badges}</div></div>
+  const ocena = s.r ? `<span class="b" title="Ocena ${ocenaTxt(s)}/10">★ ${ocenaTxt(s)}</span>` : '<span class="b brak" title="Nieocenione"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-label="nieocenione"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/><path d="M2 14L14 2" stroke-width="1.6" stroke-linecap="round"/></svg></span>';
+  const wiek = !MAMY_WIEK ? "" : s.a != null ? `<span class="b" title="Granica wiekowa">${s.a}+</span>` : '<span class="b" style="opacity:.8" title="Brak oznaczenia wieku">?</span>';
+  return `<button class="card" data-id="${esc(s.id)}">${poster(s)}<div class="badges">${badges}</div><div class="badges-r">${ocena}${wiek}</div></div>
     <div class="body"><div class="title">${esc(s.t)}</div><div class="meta">${esc(meta)}</div>
     <div class="svc">${s.d.map(d => `<span style="background:${esc(svColor(d.s))}">${esc(svName(d.s))}</span>`).join("")}</div></div></button>`;
 }
@@ -661,7 +681,7 @@ function render(){
   $("#gat-n").textContent = F.gat.size ? `(${F.gat.size})` : "";
   $("#gat-btn").classList.toggle("on", F.gat.size > 0);
   const activeFilters = (F.q ? 1 : 0) + (F.gat.size ? 1 : 0) + (F.rodzaj ? 1 : 0) + (F.status ? 1 : 0) +
-    (wiekWszystkie() ? 0 : 1) + (ocenaWszystkie() ? 0 : 1) + (F.sort !== "pop" ? 1 : 0) +
+    (wiekWszystkie() ? 0 : 1) + (ocenaWszystkie() ? 0 : 1) + (F.bezWieku ? 0 : 1) + (F.bezOceny ? 0 : 1) + (F.sort !== "pop" ? 1 : 0) +
     F.svc.size + (F.plAudio ? 1 : 0) + (F.plSubs ? 1 : 0) + (F.uhd ? 1 : 0) +
     (F.multi ? 1 : 0) + (F.leaving ? 1 : 0);
   $("#filter-status").textContent = activeFilters ? `· ${activeFilters} aktyw.` : "";
@@ -701,7 +721,8 @@ function otworz(id){
   const facts = [lata(s), s.se ? `${s.se} ${odm(s.se, "sezon", "sezony", "sezonów")}` : "",
     s.ep ? `${s.ep} ${odm(s.ep, "odcinek", "odcinki", "odcinków")}` : "",
     s.rt ? (s.rt[1] !== s.rt[2] ? `odcinek ${s.rt[1]}–${s.rt[2]} min (zwykle ${s.rt[0]})` : `odcinek ${s.rt[0]} min`) : "",
-    s.r != null ? `ocena ${s.r}/100` : "", ...s.g].filter(Boolean);
+    s.r ? `ocena ${ocenaTxt(s)}/10` : "nieocenione",
+    !MAMY_WIEK ? "" : s.a != null ? (s.a ? `od ${s.a} lat` : "bez ograniczeń wiekowych") : "brak oznaczenia wieku", ...s.g].filter(Boolean);
   const opcje = s.d.map(d => `<div class="opt"><div class="hd"><i class="dot" style="background:${esc(svColor(d.s))}"></i>${esc(svName(d.s))}
       ${d.l ? `<a href="${esc(d.l)}" target="_blank" rel="noopener">Otwórz w serwisie ↗</a>` : ""}</div>
       <div class="kv"><b>Jakość</b><span>${esc(QN[d.q] || "—")}</span>
