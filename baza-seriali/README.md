@@ -58,6 +58,19 @@ Seriale w emisji są odświeżane co `tmdb_odswiezanie_w_emisji_co_dni` (domyśl
 **Jednorazowo po wprowadzeniu tej zmiany** uruchom workflow w trybie `tmdb` dwa razy (jedno uruchomienie
 pobiera do 3000 seriali). Tryb `tmdb` nie zużywa limitu Streaming Availability.
 
+## Granica wiekowa
+
+Oznaczenia wiekowe pochodzą z TMDB (`content_ratings`) i są zapisywane w tabeli `wiek`
+w skali 0 / 7 / 12 / 16 / 18. Najpierw brane jest oznaczenie polskie; gdy go nie ma –
+niemieckie, brytyjskie, holenderskie, a na końcu amerykańskie. Symbole spoza polskiej skali
+są zaokrąglane w górę (np. FSK 6 → 7+, TV-14 → 16+, BBFC 15 → 16+). Seriale bez żadnego
+oznaczenia mają `a: null` i w katalogu są widoczne tylko wtedy, gdy suwak wieku obejmuje
+cały zakres.
+
+Seriale pobrane wcześniej uzupełniają się same przy najbliższym uruchomieniu z kluczem TMDB
+(jedno lekkie zapytanie na serial, limit `tmdb_wiek_max_na_uruchomienie`). Zużywa to tylko
+TMDB, nie limit Streaming Availability – wystarczy tryb `tmdb`.
+
 ## Zmiana ustawień (`config.json`)
 
 - `serwisy` – lista serwisów. Podsumowanie uruchomienia pokazuje wszystkie serwisy, które API obsługuje w Polsce.

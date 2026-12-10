@@ -65,6 +65,37 @@ select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;backgrou
 .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
 .count{color:var(--muted);font-size:13px;margin-left:auto}
+.gat{position:relative}
+.gat-btn{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;white-space:nowrap}
+.gat-btn.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}
+.gat-pop{position:absolute;z-index:20;top:calc(100% + 6px);right:0;width:min(440px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:12px}
+.gat-gora{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:10px}
+.gat-lista{display:flex;flex-wrap:wrap;gap:6px}
+@media (max-width:640px){.gat-pop{left:0;right:auto}}
+.gat-lista .chip{font-size:13px;padding:5px 10px}
+.gat-dol{display:flex;justify-content:space-between;margin-top:12px}
+.gat-dol button{font:inherit;font-size:13px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+.gat-dol #gat-ok{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.f-wiersz{gap:10px 22px}
+.f-pole{display:flex;align-items:center;gap:8px;font-size:13px}
+.f-et{color:var(--muted);white-space:nowrap}
+.f-et b{color:var(--ink);font-weight:600;margin-left:2px}
+.f-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.f-seg button{border:0;background:none;color:var(--ink);font:inherit;font-size:13px;padding:5px 11px;cursor:pointer;white-space:nowrap}
+.f-seg button+button{border-left:1px solid var(--line)}
+.f-seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600}
+.dual{position:relative;width:150px;height:22px;flex:none}
+.dual .tor,.dual .zakres{position:absolute;top:9px;height:4px;border-radius:2px;left:0;right:0;background:var(--line)}
+.dual .zakres{background:var(--accent);right:auto}
+.dual input{position:absolute;inset:0;width:100%;height:22px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.dual input::-webkit-slider-runnable-track{background:none;height:22px}
+.dual input::-moz-range-track{background:none}
+.dual input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:18px;height:18px;margin-top:2px;border-radius:50%;background:var(--panel);border:2px solid var(--ink);cursor:grab}
+.dual input::-moz-range-thumb{pointer-events:auto;width:14px;height:14px;border-radius:50%;background:var(--panel);border:2px solid var(--ink);cursor:grab}
+.dual input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--accent);outline-offset:2px}
+.f-pole.off{opacity:.45}
+.f-pole.off input{pointer-events:none}
+.f-pole.off input::-webkit-slider-thumb{pointer-events:none}
 .theme{background:none;border:1px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer}
 .akcje{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .konto{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--muted)}
@@ -367,7 +398,15 @@ footer p{margin:4px 0}
     <div class="filter-panel" id="filter-panel">
     <div class="row">
       <input class="search" id="q" type="search" placeholder="Szukaj tytułu, twórcy, aktora…" autocomplete="off">
-      <select id="genre"><option value="">Wszystkie gatunki</option></select>
+      <div class="gat" id="gat">
+        <button type="button" class="gat-btn" id="gat-btn" aria-expanded="false" aria-controls="gat-pop">Gatunki <span id="gat-n"></span> ▾</button>
+        <div class="gat-pop" id="gat-pop" hidden>
+          <div class="gat-gora"><span>Pokaż seriale, które mają</span>
+            <div class="f-seg" id="gat-tryb"><button type="button" data-v="lub" aria-pressed="true">którykolwiek</button><button type="button" data-v="i" aria-pressed="false">wszystkie naraz</button></div></div>
+          <div class="gat-lista" id="gat-lista"></div>
+          <div class="gat-dol"><button type="button" id="gat-czysc">Wyczyść</button><button type="button" id="gat-ok">Gotowe</button></div>
+        </div>
+      </div>
       <select id="sort">
         <option value="pop">Najpopularniejsze</option>
         <option value="rating">Najwyżej oceniane</option>
@@ -377,6 +416,14 @@ footer p{margin:4px 0}
       </select>
     </div>
     <div class="row" id="svc-row"></div>
+    <div class="row f-wiersz">
+      <div class="f-pole"><span class="f-et">Rodzaj</span><div class="f-seg" data-pole="rodzaj"><button type="button" data-v="" aria-pressed="true">Wszystkie</button><button type="button" data-v="anim" aria-pressed="false">Animowane</button><button type="button" data-v="live" aria-pressed="false">Live action</button></div></div>
+      <div class="f-pole"><span class="f-et">Status</span><div class="f-seg" data-pole="status"><button type="button" data-v="" aria-pressed="true">Wszystkie</button><button type="button" data-v="e" aria-pressed="false">W emisji</button><button type="button" data-v="k" aria-pressed="false">Zakończone</button></div></div>
+      <div class="f-pole" id="f-wiek"><span class="f-et">Granica wiekowa <b id="wiek-txt"></b></span>
+        <div class="dual"><i class="tor"></i><i class="zakres"></i><input type="range" min="0" max="4" step="1" value="0" aria-label="Granica wiekowa od"><input type="range" min="0" max="4" step="1" value="4" aria-label="Granica wiekowa do"></div></div>
+      <div class="f-pole" id="f-ocena"><span class="f-et">Ocena <b id="ocena-txt"></b></span>
+        <div class="dual"><i class="tor"></i><i class="zakres"></i><input type="range" min="0" max="10" step="0.5" value="0" aria-label="Ocena od"><input type="range" min="0" max="10" step="0.5" value="10" aria-label="Ocena do"></div></div>
+    </div>
     <div class="row">
       <span class="chip" role="button" tabindex="0" aria-pressed="false" data-f="plAudio">Polskie audio</span>
       <span class="chip" role="button" tabindex="0" aria-pressed="false" data-f="plSubs">Polskie napisy</span>
@@ -473,9 +520,11 @@ const akt = new Date(D.meta.aktualizacja);
 $("#sub").textContent = `${D.meta.liczba.toLocaleString("pl-PL")} ${odm(D.meta.liczba, "serial", "seriale", "seriali")} ·${D.meta.serwisy.map(s=>s.nazwa).join(", ")} · ${kraj(D.meta.kraj.toUpperCase())} · aktualizacja ${akt.toLocaleString("pl-PL", {dateStyle:"long", timeStyle:"short"})}`;
 
 // ---- filtry ----
-const F = {q:"", genre:"", sort:"pop", svc:new Set(), plAudio:false, plSubs:false, uhd:false, multi:false, leaving:false};
-const gatunki = [...new Set(D.s.flatMap(s => s.g))].sort((a,b) => a.localeCompare(b,"pl"));
-$("#genre").insertAdjacentHTML("beforeend", gatunki.map(g => `<option>${esc(g)}</option>`).join(""));
+const ANIMACJA = "Animacja", PROGI_WIEKU = [0, 7, 12, 16, 18];
+const F = {q:"", gat:new Set(), gatTryb:"lub", rodzaj:"", status:"", wiek:[0, 4], ocena:[0, 10], sort:"pop", svc:new Set(), plAudio:false, plSubs:false, uhd:false, multi:false, leaving:false};
+// „Animacja” nie jest na liście gatunków – obsługuje ją filtr „Rodzaj”
+const gatunki = [...new Set(D.s.flatMap(s => s.g))].filter(g => g !== ANIMACJA).sort((a,b) => a.localeCompare(b,"pl"));
+$("#gat-lista").innerHTML = gatunki.map(g => `<span class="chip" role="button" tabindex="0" aria-pressed="false" data-gat="${esc(g)}">${esc(g)}</span>`).join("");
 $("#svc-row").innerHTML = D.meta.serwisy.map(s =>
   `<span class="chip" role="button" tabindex="0" aria-pressed="false" data-svc="${esc(s.id)}"><i class="dot" style="background:${esc(svColor(s.id))}"></i>${esc(s.nazwa)}</span>`).join("");
 
@@ -483,6 +532,7 @@ function toggleChip(el){
   const on = el.getAttribute("aria-pressed") !== "true";
   el.setAttribute("aria-pressed", on);
   if (el.dataset.svc) { on ? F.svc.add(el.dataset.svc) : F.svc.delete(el.dataset.svc); }
+  else if (el.dataset.gat) { on ? F.gat.add(el.dataset.gat) : F.gat.delete(el.dataset.gat); }
   else F[el.dataset.f] = on;
   render();
 }
@@ -491,7 +541,45 @@ document.querySelectorAll(".chip").forEach(el => {
   el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleChip(el); } };
 });
 let tq; $("#q").oninput = e => { clearTimeout(tq); tq = setTimeout(() => { F.q = e.target.value.trim().toLowerCase(); render(); }, 120); };
-$("#genre").onchange = e => { F.genre = e.target.value; render(); };
+// gatunki: rozwijane okienko
+const gatOtworz = otw => { $("#gat-pop").hidden = !otw; $("#gat-btn").setAttribute("aria-expanded", otw); };
+$("#gat-btn").onclick = () => gatOtworz($("#gat-pop").hidden);
+$("#gat-ok").onclick = () => gatOtworz(false);
+$("#gat-czysc").onclick = () => { F.gat.clear(); $("#gat-lista").querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", "false")); render(); };
+document.addEventListener("click", e => { if (!$("#gat-pop").hidden && !e.target.closest("#gat")) gatOtworz(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#gat-pop").hidden) { gatOtworz(false); $("#gat-btn").focus(); } });
+// przełączniki: tryb gatunków, rodzaj, status
+document.querySelectorAll("#filters .f-seg").forEach(seg => seg.onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  if (seg.id === "gat-tryb") F.gatTryb = b.dataset.v; else F[seg.dataset.pole] = b.dataset.v;
+  render();
+});
+// suwaki z dwoma uchwytami
+function suwak(pole, klucz, opis){
+  const [a, b] = pole.querySelectorAll("input"), max = +a.max;
+  const pokaz = () => {
+    const lo = +a.value, hi = +b.value;
+    pole.querySelector(".zakres").style.cssText = `left:${lo / max * 100}%;width:${(hi - lo) / max * 100}%`;
+    pole.querySelector(".f-et b").textContent = opis(lo, hi);
+    a.style.zIndex = lo === max ? 2 : "";   // oba uchwyty na prawym końcu: „od” musi dać się złapać
+  };
+  const zmiana = ktory => {
+    if (+a.value > +b.value) (ktory === a ? b : a).value = ktory.value;
+    F[klucz] = [+a.value, +b.value]; pokaz(); render();
+  };
+  a.oninput = () => zmiana(a); b.oninput = () => zmiana(b);
+  pokaz();
+  return pokaz;
+}
+const wiekTxt = i => PROGI_WIEKU[i] ? PROGI_WIEKU[i] + "+" : "bez ograniczeń";
+suwak($("#f-wiek"), "wiek", (lo, hi) => lo === 0 && hi === 4 ? "wszystkie" : lo === hi ? wiekTxt(lo) : `${wiekTxt(lo)} – ${wiekTxt(hi)}`);
+suwak($("#f-ocena"), "ocena", (lo, hi) => lo === 0 && hi === 10 ? "wszystkie" : `${String(lo).replace(".", ",")} – ${String(hi).replace(".", ",")}`);
+if (!D.s.some(s => s.a != null)) {   // dane wiekowe pojawią się po pierwszej aktualizacji z nowym skryptem
+  $("#f-wiek").classList.add("off");
+  $("#f-wiek").title = "Granice wiekowe pojawią się po najbliższej aktualizacji danych";
+  $("#f-wiek").querySelectorAll("input").forEach(i => i.disabled = true);
+}
 $("#sort").onchange = e => { F.sort = e.target.value; render(); };
 
 let filterMenuManuallyOpened = false;
@@ -505,11 +593,18 @@ $("#filter-toggle").onclick = () => {
   setFilterMenu(open, true);
 };
 
+// bez oznaczenia / bez oceny: widoczne tylko, gdy suwak obejmuje cały zakres
+const wiekWszystkie = () => F.wiek[0] === 0 && F.wiek[1] === 4;
+const ocenaWszystkie = () => F.ocena[0] === 0 && F.ocena[1] === 10;
 function filtruj(){
   const slowa = F.q.split(/\s+/).filter(Boolean);
   let r = D.s.filter(s => s.d.length &&
     (!slowa.length || slowa.every(w => s._txt.includes(w))) &&
-    (!F.genre || s.g.includes(F.genre)) &&
+    (!F.gat.size || (F.gatTryb === "i" ? [...F.gat].every(g => s.g.includes(g)) : [...F.gat].some(g => s.g.includes(g)))) &&
+    (!F.rodzaj || (F.rodzaj === "anim") === s.g.includes(ANIMACJA)) &&
+    (!F.status || s.st === F.status) &&
+    (wiekWszystkie() || (s.a != null && s.a >= PROGI_WIEKU[F.wiek[0]] && s.a <= PROGI_WIEKU[F.wiek[1]])) &&
+    (ocenaWszystkie() || (s.r != null && s.r / 10 >= F.ocena[0] && s.r / 10 <= F.ocena[1])) &&
     (!F.svc.size || [...F.svc].some(x => s._svc.has(x))) &&
     (!F.plAudio || s._plA) && (!F.plSubs || s._plS) && (!F.uhd || s._uhd) &&
     (!F.multi || s._svc.size > 1) && (!F.leaving || s._leave));
@@ -543,7 +638,10 @@ function render(){
   lista = filtruj(); pokazane = 0;
   $("#grid").innerHTML = "";
   $("#count").textContent = `${lista.length.toLocaleString("pl-PL")} ${odm(lista.length, "wynik", "wyniki", "wyników")}`;
-  const activeFilters = (F.q ? 1 : 0) + (F.genre ? 1 : 0) + (F.sort !== "pop" ? 1 : 0) +
+  $("#gat-n").textContent = F.gat.size ? `(${F.gat.size})` : "";
+  $("#gat-btn").classList.toggle("on", F.gat.size > 0);
+  const activeFilters = (F.q ? 1 : 0) + (F.gat.size ? 1 : 0) + (F.rodzaj ? 1 : 0) + (F.status ? 1 : 0) +
+    (wiekWszystkie() ? 0 : 1) + (ocenaWszystkie() ? 0 : 1) + (F.sort !== "pop" ? 1 : 0) +
     F.svc.size + (F.plAudio ? 1 : 0) + (F.plSubs ? 1 : 0) + (F.uhd ? 1 : 0) +
     (F.multi ? 1 : 0) + (F.leaving ? 1 : 0);
   $("#filter-status").textContent = activeFilters ? `· ${activeFilters} aktyw.` : "";

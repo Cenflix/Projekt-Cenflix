@@ -130,6 +130,14 @@ CREATE TABLE IF NOT EXISTS sezony (
     PRIMARY KEY (serial_id, sezon)
 );
 
+CREATE TABLE IF NOT EXISTS wiek (
+    serial_id   TEXT PRIMARY KEY,
+    wiek        INTEGER,                 -- 0 / 7 / 12 / 16 / 18; NULL = brak oznaczenia
+    kraj        TEXT,                    -- skąd oznaczenie (PL, DE, GB, US…)
+    oznaczenie  TEXT,                    -- oryginalny symbol, np. TV-14
+    pobrano     INTEGER
+);
+
 CREATE TABLE IF NOT EXISTS emisja (
     serial_id   TEXT PRIMARY KEY,
     status      TEXT,                    -- status z TMDB: Returning Series / Ended / Canceled / In Production / Planned

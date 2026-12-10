@@ -14,6 +14,7 @@ Klucze: zmienne środowiskowe SA_API_KEY (wymagany) i TMDB_API_KEY (opcjonalny).
 
 import argparse
 import json
+import re
 import os
 import statistics
 from datetime import date, timedelta
@@ -224,6 +225,80 @@ def zapisz_sezony(db, tmdb, nr, serial_id, d, pobrane):
                (serial_id, status, w_emisji))
 
 
+# ---- granica wiekowa ----------------------------------------------------
+PROGI = (0, 7, 12, 16, 18)
+# kolejność krajów: polskie oznaczenie, potem kraje z podobną skalą, na końcu USA
+KRAJE_WIEKU = ("PL", "DE", "GB", "NL", "US")
+SYMBOLE = {
+    "GB": {"U": 0, "PG": 7, "12": 12, "12A": 12, "15": 16, "18": 18},
+    "US": {"TV-Y": 0, "TV-G": 0, "TV-Y7": 7, "TV-Y7-FV": 7, "TV-PG": 7, "TV-14": 16, "TV-MA": 18},
+    "NL": {"AL": 0, "6": 7, "9": 12, "12": 12, "14": 16, "16": 16, "18": 18},
+}
+
+
+def na_prog(n):
+    """Zaokrągla w górę do polskiej skali 0/7/12/16/18 (np. 6 → 7, 14 → 16)."""
+    return next((p for p in PROGI if p >= n), 18)
+
+
+def wiek_z_ocen(odp):
+    """Z /tv/{id}/content_ratings wybiera jedno oznaczenie → (wiek, kraj, symbol) albo (None, None, None)."""
+    oceny = {}
+    for o in (odp or {}).get("results") or []:
+        if o.get("rating", "").strip():
+            oceny[o.get("iso_3166_1")] = o["rating"].strip()
+    for kraj in KRAJE_WIEKU:
+        sym = oceny.get(kraj)
+        if sym is None:
+            continue
+        if kraj in SYMBOLE:
+            n = SYMBOLE[kraj].get(sym.upper())
+        else:
+            m = re.match(r"^(\d{1,2})\+?$", sym)
+            n = int(m.group(1)) if m else (0 if sym.upper() in ("AL", "BO", "B.O.", "0", "BEZ OGRANICZEŃ") else None)
+        if n is not None:
+            return na_prog(n), kraj, sym
+    return None, None, None
+
+
+def zapisz_wiek(db, serial_id, odp):
+    w, kraj, sym = wiek_z_ocen(odp)
+    db.execute("INSERT OR REPLACE INTO wiek(serial_id, wiek, kraj, oznaczenie, pobrano) VALUES(?,?,?,?,?)",
+               (serial_id, w, kraj, sym, teraz()))
+
+
+def uzupelnij_wiek(db, cfg, klucz):
+    """Seriale z danymi TMDB, ale bez granicy wiekowej (np. pobrane przed dodaniem tej funkcji):
+    jedno lekkie zapytanie na serial."""
+    tmdb = TMDB(klucz, cfg["tmdb_jezyk"])
+    wiersze = db.execute("""
+        SELECT s.id, s.tmdb_id FROM seriale s
+        JOIN tmdb t ON t.serial_id = s.id
+        LEFT JOIN wiek w ON w.serial_id = s.id
+        WHERE w.serial_id IS NULL AND s.tmdb_id LIKE 'tv/%'
+        ORDER BY IFNULL(s.popularnosc, 999999) LIMIT ?""", (cfg.get("tmdb_wiek_max_na_uruchomienie", 8000),)).fetchall()
+    log(f"TMDB: granica wiekowa do uzupełnienia dla {len(wiersze)} seriali")
+    bledy = 0
+    for i, r in enumerate(wiersze, 1):
+        try:
+            odp = tmdb.get(f"/tv/{r['tmdb_id'].split('/', 1)[1]}/content_ratings")
+        except BladKlucza:
+            raise
+        except Exception as e:
+            bledy += 1
+            log(f"   TMDB: wiek pominięty {r['tmdb_id']} ({type(e).__name__}: {e})")
+            if bledy >= 10:
+                break
+            continue
+        bledy = 0
+        zapisz_wiek(db, r["id"], odp)
+        if i % 500 == 0:
+            db.commit()
+            log(f"   TMDB wiek: {i}/{len(wiersze)}")
+    db.commit()
+    return {"seriali": len(wiersze), "zapytan": tmdb.zapytania}
+
+
 def aktualizuj_tmdb(db, cfg, klucz):
     tmdb = TMDB(klucz, cfg["tmdb_jezyk"])
     granica = teraz() - cfg["tmdb_odswiezanie_co_dni"] * DZIEN
@@ -245,9 +320,9 @@ def aktualizuj_tmdb(db, cfg, klucz):
     zrobione = bledy = 0
     for i, r in enumerate(wiersze, 1):
         nr = r["tmdb_id"].split("/", 1)[1]
-        sezony = max(1, min(r["sezony"] or 1, 19))
+        sezony = max(1, min(r["sezony"] or 1, 18))   # limit TMDB: 20 dodatków (providers + oceny + 18 sezonów)
         try:
-            d = tmdb.get(f"/tv/{nr}", {"append_to_response": "watch/providers," +
+            d = tmdb.get(f"/tv/{nr}", {"append_to_response": "watch/providers,content_ratings," +
                                        ",".join(f"season/{n}" for n in range(1, sezony + 1))})
         except BladKlucza:
             raise
@@ -264,6 +339,7 @@ def aktualizuj_tmdb(db, cfg, klucz):
                        (r["id"], teraz(), r["sezony"]))
             db.execute("INSERT OR REPLACE INTO emisja(serial_id, status, w_emisji) VALUES(?,?,0)", (r["id"], None))
             continue
+        zapisz_wiek(db, r["id"], d.get("content_ratings"))
         try:
             zapisz_sezony(db, tmdb, nr, r["id"], d, sezony)
         except BladKlucza:
@@ -345,6 +421,9 @@ def main():
         try:
             w = aktualizuj_tmdb(db, cfg, tmdb_klucz)
             podsumowanie(f"- TMDB: zaktualizowano {w['seriali']} seriali ({w['zapytan']} zapytań, bez limitu)")
+            w = uzupelnij_wiek(db, cfg, tmdb_klucz)
+            if w["seriali"]:
+                podsumowanie(f"- TMDB: uzupełniono granicę wiekową dla {w['seriali']} seriali")
         except BladKlucza as e:
             blad = blad or str(e)
     else:

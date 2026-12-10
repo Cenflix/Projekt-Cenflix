@@ -59,6 +59,7 @@ def main():
     for r in db.execute("SELECT * FROM sezony ORDER BY serial_id, sezon"):
         sez.setdefault(r["serial_id"], []).append(r)
     em = {r["serial_id"]: r for r in db.execute("SELECT * FROM emisja")}
+    wk = {r["serial_id"]: r["wiek"] for r in db.execute("SELECT serial_id, wiek FROM wiek")}
     dzis = datetime.now(timezone.utc).date().isoformat()
 
     def sezony_strony(serial_id):
@@ -128,6 +129,7 @@ def main():
             "w": mapa or None,
         })
         seriale[-1]["sz"], seriale[-1]["pr"], seriale[-1]["st"] = sezony_strony(s["id"])
+        seriale[-1]["a"] = wk.get(s["id"])      # granica wiekowa 0/7/12/16/18, None = brak oznaczenia
 
     widoczne = {s["id"] for s in seriale}
     historia = [{"dt": h["data"], "id": h["serial_id"], "s": h["serwis"], "e": h["zdarzenie"],
