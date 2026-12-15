@@ -102,6 +102,15 @@ jobs:
         with:
           path: ${{ env.FOLDER }}/_site
 
+      - name: Opublikuj stronę dla Rendera
+        if: ${{ steps.pages.outputs.gotowe == 'true' }}
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ github.token }}
+          publish_branch: render-site
+          publish_dir: baza-seriali/_site
+          force_orphan: true
+
   publikuj:
     # Wysyła wygenerowaną stronę na GitHub Pages (Settings → Pages → Source: GitHub Actions).
     needs: aktualizuj
