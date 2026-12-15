@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 const {
   MAX_CANDIDATES,
+  DEFAULT_GEMINI_MODEL,
   parseRankedIndexes,
   rankCandidates,
   validateSearchInput,
@@ -49,9 +50,13 @@ test("parses unique in-range Gemini result indexes", () => {
 });
 
 test("maps Gemini rankings back to catalog IDs", async () => {
+  let generationRequest;
   const client = {
     models: {
-      generateContent: async () => ({ text: "2, 1, 2" }),
+      generateContent: async (request) => {
+        generationRequest = request;
+        return { text: "2, 1, 2" };
+      },
     },
   };
   const candidates = [
@@ -60,4 +65,5 @@ test("maps Gemini rankings back to catalog IDs", async () => {
   ];
 
   assert.deepEqual(await rankCandidates(client, "second", candidates), ["series-b", "series-a"]);
+  assert.equal(generationRequest.model, DEFAULT_GEMINI_MODEL);
 });

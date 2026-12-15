@@ -42,7 +42,7 @@ Configuration (environment variables):
 
 - `GEMINI_API_KEY` — API key from [Google AI Studio](https://aistudio.google.com);
   without it this legacy API falls back to local substring search;
-- `GEMINI_MODEL` — optional, defaults to `gemini-2.5-flash`.
+- `GEMINI_MODEL` — optional, defaults to `gemini-3.5-flash-lite`.
 
 Fallback behaviour: if Gemini is unavailable (missing key, quota exceeded,
 network error) the server logs the reason and serves the classic substring
@@ -66,7 +66,7 @@ To deploy the API as a Render Web Service from the repository's `main` branch:
 - **Environment variables:**
   - `GEMINI_API_KEY` — secret from Google AI Studio;
   - `FRONTEND_ORIGIN` — exact site origin, e.g. `https://cenflix-pages.onrender.com`;
-  - `GEMINI_MODEL` — optional, defaults to `gemini-2.5-flash`.
+  - `GEMINI_MODEL` — optional, defaults to `gemini-3.5-flash-lite`.
 
 After creating the service, copy its public `onrender.com` URL into
 `gemini_api_url` in `baza-seriali/config.json` (without a trailing slash).

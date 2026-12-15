@@ -3,11 +3,16 @@
 const cors = require("cors");
 const express = require("express");
 const { GoogleGenAI } = require("@google/genai");
-const { rankCandidates, validateSearchInput } = require("./gemini-search");
+const {
+  DEFAULT_GEMINI_MODEL,
+  rankCandidates,
+  validateSearchInput,
+} = require("./gemini-search");
 
 const port = Number(process.env.PORT) || 3000;
 const geminiApiKey = process.env.GEMINI_API_KEY;
 const frontendOrigin = process.env.FRONTEND_ORIGIN;
+const geminiModel = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
 
 if (!geminiApiKey) throw new Error("GEMINI_API_KEY must be configured.");
 if (!frontendOrigin || new URL(frontendOrigin).origin !== frontendOrigin) {
@@ -48,7 +53,7 @@ function rateLimit(req, res, next) {
 }
 
 app.get("/api/health", (_req, res) => {
-  res.json({ status: "ok", geminiConfigured: true });
+  res.json({ status: "ok", geminiConfigured: true, model: geminiModel });
 });
 
 app.post("/api/gemini/search", rateLimit, async (req, res) => {

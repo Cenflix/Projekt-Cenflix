@@ -4,6 +4,7 @@ const MAX_QUERY_LENGTH = 100;
 const MAX_CANDIDATES = 500;
 const MAX_ID_LENGTH = 128;
 const MAX_TEXT_LENGTH = 300;
+const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 const GEMINI_SYSTEM_PROMPT =
   "You rank search candidates for a Polish streaming catalog. " +
@@ -62,7 +63,7 @@ function parseRankedIndexes(text, candidateCount) {
 async function rankCandidates(client, query, candidates) {
   const list = candidates.map((candidate, index) => `${index + 1}. ${candidate.text}`).join("\n");
   const response = await client.models.generateContent({
-    model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
+    model: process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL,
     contents: `User query: ${JSON.stringify(query)}\n\nCatalog:\n${list}`,
     config: {
       systemInstruction: GEMINI_SYSTEM_PROMPT,
@@ -76,6 +77,7 @@ async function rankCandidates(client, query, candidates) {
 
 module.exports = {
   MAX_CANDIDATES,
+  DEFAULT_GEMINI_MODEL,
   MAX_QUERY_LENGTH,
   MAX_TEXT_LENGTH,
   parseRankedIndexes,

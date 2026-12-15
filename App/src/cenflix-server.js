@@ -5,7 +5,7 @@ const path = require("node:path");
 const express = require("express");
 const { GoogleGenAI } = require("@google/genai");
 
-const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const GEMINI_SOURCE_ID = "gemini";
 const FALLBACK_SOURCE_ID = "local";
 const MAX_GEMINI_CANDIDATES = 500;
