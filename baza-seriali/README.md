@@ -76,6 +76,7 @@ TMDB, nie limit Streaming Availability – wystarczy tryb `tmdb`.
 - `serwisy` – lista serwisów. Podsumowanie uruchomienia pokazuje wszystkie serwisy, które API obsługuje w Polsce.
 - `limit_zapytan_miesiecznie` – twardy limit zapytań.
 - `pelne_odswiezenie_co_dni` – jak często robić pełne pobranie.
+- `gemini_api_url` – adres usługi Gemini API na Renderze; uzupełnij po jej utworzeniu. To publiczny adres, nie klucz API.
 
 ## Ceny planów w porównywarce
 
@@ -97,15 +98,28 @@ python skrypty/aktualizuj.py
 python skrypty/generuj_strone.py
 ```
 
-## Strona na GitHub Pages i logowanie
+## Strona na Renderze i GitHub Pages
 
-Każde uruchomienie workflow publikuje stronę pod adresem **https://cenflix.github.io/Projekt-Cenflix/**:
-`seriale.html` jako `index.html`, `login.html` (strona logowania) oraz `rejestracja.html`.
-Zmiany szablonu i formularzy uruchamiają publikację strony bez aktualizacji katalogu ani zużycia limitu API.
+Aktualna strona działa jako Render Static Site pod adresem **https://cenflix-pages.onrender.com**.
+Workflow publikuje wygenerowaną stronę także na GitHub Pages: **https://cenflix.github.io/Projekt-Cenflix/**.
+Źródłem obu wersji jest `baza-seriali/szablon/strona.html`, a gotowe pliki trafiają do folderu `_site`.
+Workflow publikuje zawartość `_site` do gałęzi `render-site`; Render automatycznie wdraża tę gałąź.
+
+Każde uruchomienie workflow publikuje `seriale.html` jako `index.html`, `login.html` oraz `rejestracja.html`.
+Zmiany szablonu, formularzy i `config.json` uruchamiają publikację strony bez aktualizacji katalogu ani zużycia limitu API.
 Pliki w Releases zostają bez zmian.
 
 **Jednorazowo:** Settings → Pages → Build and deployment → Source: **GitHub Actions**,
 potem Actions → Aktualizacja bazy seriali → Run workflow (tryb `tylko_strona`).
+
+### Wyszukiwanie Gemini
+
+Wyszukiwanie Gemini na stronie Rendera korzysta z osobnej usługi Web Service uruchamianej przez
+`App/gemini-api/server.js`. Instrukcja wdrożenia i wymagane zmienne (`GEMINI_API_KEY`,
+`FRONTEND_ORIGIN`) znajdują się w [README aplikacji](../App/src/README.md).
+Po utworzeniu usługi wpisz jej publiczny adres w `gemini_api_url` w tym pliku i wypchnij zmianę.
+Workflow wygeneruje wtedy stronę skonfigurowaną do używania Gemini. Klucz Gemini ustawiaj wyłącznie
+w zmiennych środowiskowych usługi Render — nigdy w repozytorium.
 
 Logowanie i rejestracja obsługuje [Supabase](https://supabase.com) (darmowy plan). Dopóki `supabase` w
 `config.json` jest puste, odnośniki do kont są ukryte. Display name i opcjonalny telefon trafiają do metadanych

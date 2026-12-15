@@ -24,7 +24,7 @@ The API currently provides:
   estimated cost and monthly billing cycles.
 
 The catalog CSV does not contain subscription prices. The app and generated
-GitHub Pages site read plan prices from `baza-seriali/plany.json`, transcribed
+site read plan prices from `baza-seriali/plany.json`, transcribed
 from `Plany_Streamingowe.xlsx`. The workbook does not include a verification
 date, so the UI marks this metadata as missing.
 
@@ -41,11 +41,35 @@ ranks existing IDs, it never invents new ones).
 Configuration (environment variables):
 
 - `GEMINI_API_KEY` — API key from [Google AI Studio](https://aistudio.google.com);
-  without it the app silently falls back to local substring search;
+  without it this legacy API falls back to local substring search;
 - `GEMINI_MODEL` — optional, defaults to `gemini-2.5-flash`.
 
 Fallback behaviour: if Gemini is unavailable (missing key, quota exceeded,
 network error) the server logs the reason and serves the classic substring
-search, so the app keeps working offline. The `searchProvider` field in the
+search, so the app keeps working. The `searchProvider` field in the
 `/api/series` response tells the frontend which engine answered
 (`"gemini"` or `"local"`).
+
+## Gemini API for the Render site
+
+The generated site at `https://cenflix-pages.onrender.com` is static. Its
+Gemini search calls the separate `App/gemini-api/server.js` service, which ranks
+up to 500 candidates supplied by the page. If the API is unavailable, the
+page keeps using its built-in local search.
+
+To deploy the API as a Render Web Service from the repository's `main` branch:
+
+- **Runtime:** Node.js 22 or newer;
+- **Root Directory:** leave empty;
+- **Build Command:** `npm install --prefix App/gemini-api`;
+- **Start Command:** `node App/gemini-api/server.js`;
+- **Environment variables:**
+  - `GEMINI_API_KEY` — secret from Google AI Studio;
+  - `FRONTEND_ORIGIN` — exact site origin, e.g. `https://cenflix-pages.onrender.com`;
+  - `GEMINI_MODEL` — optional, defaults to `gemini-2.5-flash`.
+
+After creating the service, copy its public `onrender.com` URL into
+`gemini_api_url` in `baza-seriali/config.json` (without a trailing slash).
+Commit and push that change. GitHub Actions regenerates the page and publishes
+it to the `render-site` branch, which triggers the Render Static Site deploy.
+Never put `GEMINI_API_KEY` in the repository or the generated page.

@@ -144,6 +144,7 @@ def main():
     dane = {
         "meta": {"aktualizacja": datetime.now(timezone.utc).isoformat(timespec="minutes"),
                  "kraj": cfg["kraj"], "liczba": sum(1 for s in seriale if s["d"]),
+                 "gemini_api_url": (cfg.get("gemini_api_url") or "").strip().rstrip("/") or None,
                  "pierwsze_pobranie": pierwsze,
                  "serwisy": [{"id": s["id"], "nazwa": s["nazwa"], "kolor": s.get("kolor")} for s in serwisy]},
         "jez": jezyki_uzyte,

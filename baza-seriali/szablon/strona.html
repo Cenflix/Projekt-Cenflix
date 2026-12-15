@@ -483,6 +483,7 @@ const PLANY = /*__PLANY__*/null;
 "use strict";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const GEMINI_API_URL = D?.meta?.gemini_api_url || "";
 
 // ---- motyw ----
 try { const t = localStorage.getItem("motyw"); if (t) document.documentElement.dataset.theme = t; } catch(e) {}
@@ -561,7 +562,89 @@ document.querySelectorAll(".chip").forEach(el => {
   el.onclick = () => toggleChip(el);
   el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleChip(el); } };
 });
-let tq; $("#q").oninput = e => { clearTimeout(tq); tq = setTimeout(() => { F.q = e.target.value.trim().toLowerCase(); render(); }, 120); };
+let tq;
+let geminiRequestId = 0;
+let geminiRequestKey = "";
+let geminiRankedIds = null;
+let geminiRankedQuery = "";
+let geminiRankedFilterKey = "";
+let geminiSearchStatus = "";
+
+function geminiFilterKey(){
+  return JSON.stringify({
+    gat: [...F.gat].sort(), gatTryb: F.gatTryb, rodzaj: F.rodzaj, status: F.status,
+    wiek: F.wiek, ocena: F.ocena, bezWieku: F.bezWieku, bezOceny: F.bezOceny,
+    sort: F.sort, svc: [...F.svc].sort(), plAudio: F.plAudio, plSubs: F.plSubs,
+    uhd: F.uhd, multi: F.multi, leaving: F.leaving,
+  });
+}
+
+function scheduleGeminiSearch(){
+  if (!F.q || !GEMINI_API_URL) {
+    clearTimeout(tq);
+    geminiRequestId += 1;
+    geminiRequestKey = "";
+    geminiRankedIds = null;
+    geminiRankedQuery = "";
+    geminiRankedFilterKey = "";
+    geminiSearchStatus = F.q ? "local" : "";
+    return;
+  }
+
+  const filterKey = geminiFilterKey();
+  const requestKey = `${F.q}\n${filterKey}`;
+  if (requestKey === geminiRequestKey) return;
+
+  clearTimeout(tq);
+  geminiRequestKey = requestKey;
+  const requestId = ++geminiRequestId;
+  geminiRankedIds = null;
+  geminiRankedQuery = "";
+  geminiRankedFilterKey = "";
+  geminiSearchStatus = "loading";
+  tq = setTimeout(() => requestGeminiSearch(F.q, filterKey, requestId), 450);
+}
+
+async function requestGeminiSearch(query, filterKey, requestId){
+  const candidates = filtruj(true).slice(0, 500).map(s => ({
+    id: s.id,
+    text: [s.t, s.te, s.to, ...(s.c || []), ...(s.ob || [])].filter(Boolean).join(" | ").slice(0, 300),
+  }));
+  if (!candidates.length) {
+    if (requestId === geminiRequestId) {
+      geminiSearchStatus = "local";
+      render();
+    }
+    return;
+  }
+
+  try {
+    const response = await fetch(`${GEMINI_API_URL}/api/gemini/search`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query, candidates }),
+    });
+    if (!response.ok) throw new Error(`Gemini API returned HTTP ${response.status}.`);
+    const result = await response.json();
+    if (!Array.isArray(result.ids) || result.ids.some(id => typeof id !== "string")) {
+      throw new Error("Gemini API returned an invalid result.");
+    }
+    if (requestId !== geminiRequestId || query !== F.q || filterKey !== geminiFilterKey()) return;
+
+    geminiRankedIds = result.ids;
+    geminiRankedQuery = query;
+    geminiRankedFilterKey = filterKey;
+    geminiSearchStatus = "gemini";
+    render();
+  } catch (error) {
+    if (requestId !== geminiRequestId || query !== F.q || filterKey !== geminiFilterKey()) return;
+    console.warn("Gemini search failed; showing local results.", error);
+    geminiSearchStatus = "local";
+    render();
+  }
+}
+
+$("#q").oninput = e => { F.q = e.target.value.trim().toLowerCase(); render(); };
 // gatunki: rozwijane okienko
 const gatOtworz = otw => { $("#gat-pop").hidden = !otw; $("#gat-btn").setAttribute("aria-expanded", otw); };
 $("#gat-btn").onclick = () => gatOtworz($("#gat-pop").hidden);
@@ -632,10 +715,10 @@ $("#filter-toggle").onclick = () => {
 // bez oznaczenia / bez oceny: o widoczności decydują przełączniki obok suwaków, niezależnie od zakresu
 const wiekWszystkie = () => F.wiek[0] === 0 && F.wiek[1] === 4;
 const ocenaWszystkie = () => F.ocena[0] === 0 && F.ocena[1] === 10;
-function filtruj(){
+function filtruj(ignoreQuery = false){
   const slowa = F.q.split(/\s+/).filter(Boolean);
   let r = D.s.filter(s => s.d.length &&
-    (!slowa.length || slowa.every(w => s._txt.includes(w))) &&
+    (ignoreQuery || !slowa.length || slowa.every(w => s._txt.includes(w))) &&
     (!F.gat.size || (F.gatTryb === "i" ? [...F.gat].every(g => s.g.includes(g)) : [...F.gat].some(g => s.g.includes(g)))) &&
     (!F.rodzaj || (F.rodzaj === "anim") === s.g.includes(ANIMACJA)) &&
     (!F.status || s.st === F.status) &&
@@ -651,7 +734,14 @@ function filtruj(){
     az: (a,b) => a.t.localeCompare(b.t, "pl"),
     added: (a,b) => b._added - a._added,
   }[F.sort];
-  return r.sort(cmp);
+  r.sort(cmp);
+  if (ignoreQuery || !F.q || geminiRankedQuery !== F.q || geminiRankedFilterKey !== geminiFilterKey()) return r;
+
+  const localMatches = r;
+  const eligible = new Set(filtruj(true));
+  const ranked = geminiRankedIds.map(id => byId[id]).filter(s => s && eligible.has(s));
+  const rankedSet = new Set(ranked);
+  return [...ranked, ...localMatches.filter(s => !rankedSet.has(s))];
 }
 
 // ---- karty ----
@@ -675,9 +765,12 @@ function karta(s){
 
 let lista = [], pokazane = 0; const PORCJA = 60;
 function render(){
+  scheduleGeminiSearch();
   lista = filtruj(); pokazane = 0;
   $("#grid").innerHTML = "";
-  $("#count").textContent = `${lista.length.toLocaleString("pl-PL")} ${odm(lista.length, "wynik", "wyniki", "wyników")}`;
+  const searchLabel = !F.q ? "" : geminiSearchStatus === "gemini" ? " · Gemini" :
+    geminiSearchStatus === "loading" ? " · Gemini…" : " · lokalnie";
+  $("#count").textContent = `${lista.length.toLocaleString("pl-PL")} ${odm(lista.length, "wynik", "wyniki", "wyników")}${searchLabel}`;
   $("#gat-n").textContent = F.gat.size ? `(${F.gat.size})` : "";
   $("#gat-btn").classList.toggle("on", F.gat.size > 0);
   const activeFilters = (F.q ? 1 : 0) + (F.gat.size ? 1 : 0) + (F.rodzaj ? 1 : 0) + (F.status ? 1 : 0) +
