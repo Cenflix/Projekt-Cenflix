@@ -7,21 +7,10 @@
 <link rel="icon" href="./icon.png">
 <style>
 :root{
-  --bg:#ccccccff; --panel:#ffffff; --ink:#1b1b1f; --muted:#62626b; --line:#e3e1dc;
-  --accent:#d1462f; --accent-ink:#ffffff; --err:#b3261e; --ok:#1f7a4d;
-  --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.05);
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#121215; --panel:#1b1b20; --ink:#ededf0; --muted:#a0a0aa; --line:#2c2c33;
-    --accent:#ff6a4d; --accent-ink:#111; --err:#ff8a80; --ok:#4cc38a;
-    --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.3);
-  }
-}
-:root[data-theme="dark"]{
   --bg:#121215; --panel:#1b1b20; --ink:#ededf0; --muted:#a0a0aa; --line:#2c2c33;
   --accent:#ff6a4d; --accent-ink:#111; --err:#ff8a80; --ok:#4cc38a;
   --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.3);
+  color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -64,7 +53,6 @@ button:disabled{opacity:.6;cursor:default}
 </main>
 
 <script>
-try { const t = localStorage.getItem("motyw"); if (t) document.documentElement.dataset.theme = t; } catch(e) {}
 const SUPABASE = /*__SUPABASE__*/null;
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

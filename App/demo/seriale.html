@@ -5,32 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seriale w serwisach</title>
 <style>
-  /*Motywy*/
 :root{
-  --bg:#f7f7f5; --panel:#ffffff; --ink:#18181b; --muted:#69696f; --line:#e7e7e2;
-  --accent:#ffdd55ff; --accent-ink:#18181b; --chip:#efefe9; --ok:#1f7a4d; --warn:#946300;
-  --del:#b42318; --soon:#a87500;
-  --shadow:0 1px 2px rgba(24,24,27,.04),0 5px 18px rgba(24,24,27,.04);
-  color-scheme:light;
-}
-
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#111114; --panel:#1a1a1f; --ink:#f4f4f5; --muted:#aaaab2; --line:#303036;
-    --accent:#ffdd55ff; --accent-ink:#18181b; --chip:#29292f; --ok:#69c796; --warn:#f0bd58;
-    --del:#ff8585; --soon:#e9b949;
-    --shadow:0 1px 2px rgba(0,0,0,.28),0 5px 18px rgba(0,0,0,.22);
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
   --bg:#111114; --panel:#1a1a1f; --ink:#f4f4f5; --muted:#aaaab2; --line:#303036;
   --accent:#ffdd55ff; --accent-ink:#18181b; --chip:#29292f; --ok:#69c796; --warn:#f0bd58;
   --del:#ff8585; --soon:#e9b949;
   --shadow:0 1px 2px rgba(0,0,0,.28),0 5px 18px rgba(0,0,0,.22);
   color-scheme:dark;
 }
-html[data-theme="light"]{color-scheme:light}
 
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -136,7 +117,6 @@ footer p{margin:4px 0}
       </h1>
       <div class="sub" id="sub"></div>
     </div>
-    <button class="theme" id="theme" title="Zmień motyw" aria-label="Zmień motyw"></button>
   </div>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" data-tab="katalog" aria-selected="true">Katalog</button>
@@ -200,23 +180,6 @@ const D = {"meta":{"aktualizacja":"2026-11-05T12:29+00:00","kraj":"pl","liczba":
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-// ---- motyw ----
-try { const t = localStorage.getItem("motyw"); if (t) document.documentElement.dataset.theme = t; } catch(e) {}
-const syncThemeButton = () => {
-  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-  const cur = document.documentElement.dataset.theme || (dark ? "dark" : "light");
-  $("#theme").textContent = cur === "dark" ? "☀ Jasny" : "☾ Ciemny";
-  $("#theme").setAttribute("aria-label", cur === "dark" ? "Włącz jasny motyw" : "Włącz ciemny motyw");
-};
-syncThemeButton();
-$("#theme").onclick = () => {
-  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-  const cur = document.documentElement.dataset.theme || (dark ? "dark" : "light");
-  const next = cur === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = next;
-  try { localStorage.setItem("motyw", next); } catch(e) {}
-  syncThemeButton();
-};
 
 if (!D) {
   $("#grid").innerHTML = '<div class="empty">To jest szablon bez danych. Otwórz plik <b>seriale.html</b> z zakładki Releases.</div>';
