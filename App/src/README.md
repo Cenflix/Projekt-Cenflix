@@ -65,7 +65,7 @@ To deploy the API as a Render Web Service from the repository's `main` branch:
 - **Start Command:** `node App/gemini-api/server.js`;
 - **Environment variables:**
   - `GEMINI_API_KEY` — secret from Google AI Studio;
-  - `FRONTEND_ORIGIN` — exact site origin, e.g. `https://cenflix-pages.onrender.com`;
+  - `FRONTEND_ORIGIN` — exact site origin(s), comma-separated, e.g. `https://cenflix-pages.onrender.com,https://cenflix.github.io`;
   - `GEMINI_MODEL` — optional, defaults to `gemini-3.5-flash-lite`.
 
 After creating the service, copy its public `onrender.com` URL into

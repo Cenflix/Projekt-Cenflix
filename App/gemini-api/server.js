@@ -17,8 +17,11 @@ const frontendOrigin = process.env.FRONTEND_ORIGIN;
 const geminiModel = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
 
 if (!geminiApiKey) throw new Error("GEMINI_API_KEY must be configured.");
-if (!frontendOrigin || new URL(frontendOrigin).origin !== frontendOrigin) {
-  throw new Error("FRONTEND_ORIGIN must be set to the exact public website origin.");
+// Jeden lub kilka adresów stron rozdzielonych przecinkami, np.
+// https://cenflix-pages.onrender.com,https://cenflix.github.io
+const frontendOrigins = (frontendOrigin || "").split(",").map((o) => o.trim()).filter(Boolean);
+if (!frontendOrigins.length || frontendOrigins.some((o) => new URL(o).origin !== o)) {
+  throw new Error("FRONTEND_ORIGIN must list exact public website origins (comma-separated).");
 }
 
 const geminiClient = new GoogleGenAI({ apiKey: geminiApiKey });
@@ -28,7 +31,7 @@ const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 30;
 
 app.set("trust proxy", 1);
-app.use(cors({ origin: frontendOrigin }));
+app.use(cors({ origin: frontendOrigins }));
 app.use(express.json({ limit: "256kb" }));
 
 function rateLimit(req, res, next) {
