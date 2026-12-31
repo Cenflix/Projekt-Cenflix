@@ -6,7 +6,10 @@ const {
   MAX_CANDIDATES,
   DEFAULT_GEMINI_MODEL,
   parseRankedIndexes,
+  parseRequest,
   rankCandidates,
+  sanitizeFilters,
+  validateParseInput,
   validateSearchInput,
 } = require("../gemini-search");
 
@@ -66,4 +69,34 @@ test("maps Gemini rankings back to catalog IDs", async () => {
 
   assert.deepEqual(await rankCandidates(client, "second", candidates), ["series-b", "series-a"]);
   assert.equal(generationRequest.model, DEFAULT_GEMINI_MODEL);
+});
+
+test("validates parse input", () => {
+  assert.deepEqual(validateParseInput({ query: "  coś krótkiego ", genres: ["Dramat", "Dramat", 5] }),
+    { query: "coś krótkiego", genres: ["Dramat"] });
+  assert.throws(() => validateParseInput({ query: "x".repeat(201) }), /between 1 and 200/);
+});
+
+test("sanitizes untrusted filter output", () => {
+  const f = sanitizeFilters({
+    genres: ["dramat", "Horror wymyślony"], genresMode: "all", animation: "animated",
+    maxAge: 14, minRating: 11, maxHours: 10, maxEpisodes: 7.6, status: "ended",
+    keywords: ["Czarnobyl", "", 3, "x".repeat(60)], summary: "Krótki dramat.", extra: "ignored",
+  }, ["Dramat", "Komedia"]);
+  assert.deepEqual(f, {
+    genres: ["Dramat"], genresMode: "all", animation: "animated", maxAge: 16, minRating: null,
+    maxHours: 10, maxEpisodes: 8, status: "ended", keywords: ["Czarnobyl", "x".repeat(40)], summary: "Krótki dramat.",
+  });
+  assert.equal(sanitizeFilters(null, []).animation, "any");
+});
+
+test("parseRequest asks for JSON and sanitizes it", async () => {
+  let req;
+  const client = { models: { generateContent: async (r) => { req = r; return { text: '{"genres":["Komedia"],"animation":"any","status":"any","keywords":["biuro"],"summary":"Komedia."}' }; } } };
+  const f = await parseRequest(client, "śmieszne o biurze", ["Komedia"]);
+  assert.equal(req.config.responseMimeType, "application/json");
+  assert.deepEqual(f.genres, ["Komedia"]);
+  assert.deepEqual(f.keywords, ["biuro"]);
+  const bad = { models: { generateContent: async () => ({ text: "nie json" }) } };
+  await assert.rejects(parseRequest(bad, "x", []), /invalid JSON/);
 });

@@ -112,7 +112,15 @@ Pliki w Releases zostają bez zmian.
 **Jednorazowo:** Settings → Pages → Build and deployment → Source: **GitHub Actions**,
 potem Actions → Aktualizacja bazy seriali → Run workflow (tryb `tylko_strona`).
 
-### Wyszukiwanie Gemini
+### Rekomendacje Gemini
+
+Przycisk „Gemini” w prawym dolnym rogu panelu filtrów zamienia filtry na pole „Opisz, czego szukasz”.
+Strona wysyła opis do `POST /api/gemini/parse` (opis → filtry: gatunki, rodzaj, wiek, ocena, długość,
+słowa kluczowe), wybiera z całego katalogu do 300 kandydatów i prosi `POST /api/gemini/search` o ich
+ułożenie. Gdy usługa nie ma jeszcze `/parse` (stara wersja), strona pomija krok 1. Zwykła wyszukiwarka
+nie korzysta z Gemini.
+
+### Usługa Gemini
 
 Wyszukiwanie Gemini na stronie Rendera korzysta z osobnej usługi Web Service uruchamianej przez
 `App/gemini-api/server.js`. Instrukcja wdrożenia i wymagane zmienne (`GEMINI_API_KEY`,

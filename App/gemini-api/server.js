@@ -5,7 +5,9 @@ const express = require("express");
 const { GoogleGenAI } = require("@google/genai");
 const {
   DEFAULT_GEMINI_MODEL,
+  parseRequest,
   rankCandidates,
+  validateParseInput,
   validateSearchInput,
 } = require("./gemini-search");
 
@@ -71,6 +73,24 @@ app.post("/api/gemini/search", rateLimit, async (req, res) => {
     const message = error instanceof Error ? error.message : "Unknown Gemini error.";
     console.error(`Gemini search failed: ${message.replace(geminiApiKey, "[redacted]")}`);
     res.status(502).json({ error: "Gemini search is temporarily unavailable." });
+  }
+});
+
+// Rekomendacje, krok 1: opis słowami → filtry katalogu (krok 2 to /api/gemini/search).
+app.post("/api/gemini/parse", rateLimit, async (req, res) => {
+  let input;
+  try {
+    input = validateParseInput(req.body);
+  } catch (error) {
+    return res.status(400).json({ error: error.message });
+  }
+
+  try {
+    res.json({ filters: await parseRequest(geminiClient, input.query, input.genres) });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown Gemini error.";
+    console.error(`Gemini parse failed: ${message.replace(geminiApiKey, "[redacted]")}`);
+    res.status(502).json({ error: "Gemini is temporarily unavailable." });
   }
 });
 
