@@ -63,7 +63,7 @@ select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;backgrou
 .gat-dol{display:flex;justify-content:space-between;margin-top:12px}
 .gat-dol button{font:inherit;font-size:13px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
 .gat-dol #gat-ok{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
-.f-wiersz{gap:10px 22px}
+.f-wiersz{gap:8px 16px;min-height:50px;margin:2px 0 6px}
 .f-pole{display:flex;align-items:center;gap:8px;font-size:13px}
 .f-et{color:var(--muted);white-space:nowrap}
 .f-et b{color:var(--ink);font-weight:600;margin-left:2px}
@@ -71,10 +71,22 @@ select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;backgrou
 .f-seg button{border:0;background:none;color:var(--ink);font:inherit;font-size:13px;padding:5px 11px;cursor:pointer;white-space:nowrap}
 .f-seg button+button{border-left:1px solid var(--line)}
 .f-seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600}
-.f-suwaki{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px;margin:6px 0 10px}
-.f-suwak{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px 14px;font-size:13px}
-.f-suwak .f-et{width:100%;flex:none}
-.dual-box{flex:1 1 180px;max-width:300px}
+/* suwaki w wierszu Rodzaj/Status: zwinięte = przycisk z ustawieniem, rozwinięty = przycisk u góry + suwak obok */
+.f-suwak{display:flex;align-items:center;gap:6px 12px;min-height:48px;font-size:13px}
+.f-tyt{border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font:inherit;font-size:13px;padding:5px 12px;cursor:pointer;white-space:nowrap;transition:transform .15s ease}
+.f-tyt b{color:var(--ink);font-weight:600}
+.f-tyt:hover{border-color:var(--muted)}
+.f-tyt.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.f-tyt[aria-expanded="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);box-shadow:none}
+.f-tyt[aria-expanded="true"] b{color:var(--bg)}
+.f-rozw{display:none;align-items:flex-end;gap:14px}
+.f-suwak.otw{align-items:flex-start}
+.f-suwak.otw .f-rozw{display:flex;animation:rozw .15s ease}
+@keyframes rozw{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.dual-box{flex:none;width:240px}
+#f-wiek .dual-box{width:180px}
+.f-suwak.otw .f-wart{display:none}   /* rozwinięty: ustawienie widać na suwaku */
+@media (max-width:640px){.f-suwak.otw{flex:1 1 100%;flex-wrap:wrap}.f-suwak.otw .f-rozw{flex:1 1 100%}.f-suwak.otw .dual-box{flex:1 1 auto;width:auto}}
 .svc-wiersz{justify-content:space-between}
 .svc-chipy{display:flex;flex-wrap:wrap;gap:8px}
 .f-dl{display:flex;align-items:center;gap:8px;font-size:13px;margin-left:auto}
@@ -129,7 +141,7 @@ select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;backgrou
 .dual input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:18px;height:18px;margin-top:2px;border-radius:50%;background:var(--panel);border:2px solid var(--ink);cursor:grab}
 .dual input::-moz-range-thumb{pointer-events:auto;width:14px;height:14px;border-radius:50%;background:var(--panel);border:2px solid var(--ink);cursor:grab}
 .dual input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--accent);outline-offset:2px}
-.f-suwak.off .dual,.f-suwak.off .f-et,.f-suwak.off .skala,.f-suwak.off .f-tog{opacity:.45}
+.f-suwak.off .f-tyt{opacity:.45;cursor:not-allowed}
 .f-suwak.off input{pointer-events:none}
 .f-suwak.off input::-webkit-slider-thumb{pointer-events:none}
 .theme{background:none;border:1px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer}
@@ -457,14 +469,12 @@ footer p{margin:4px 0}
     <div class="row f-wiersz">
       <div class="f-pole"><span class="f-et">Rodzaj</span><div class="f-seg" data-pole="rodzaj"><button type="button" data-v="" aria-pressed="true">Wszystkie</button><button type="button" data-v="anim" aria-pressed="false">Animowane</button><button type="button" data-v="live" aria-pressed="false">Live action</button></div></div>
       <div class="f-pole"><span class="f-et">Status</span><div class="f-seg" data-pole="status"><button type="button" data-v="" aria-pressed="true">Wszystkie</button><button type="button" data-v="e" aria-pressed="false">W emisji</button><button type="button" data-v="k" aria-pressed="false">Zakończone</button></div></div>
-    </div>
-    <div class="f-suwaki">
-    <div class="f-suwak" id="f-wiek"><span class="f-et">Granica wiekowa <b id="wiek-txt"></b></span>
-      <button type="button" class="f-tog" data-tog="bezWieku" aria-pressed="true" title="Seriale bez oznaczenia wieku: pokaż lub ukryj"><i class="sw"></i>bez oznaczenia</button>
-      <div class="dual-box"><div class="skala"></div><div class="dual"><i class="tor"></i><i class="zakres"></i><input type="range" min="0" max="4" step="1" value="0" aria-label="Granica wiekowa od"><input type="range" min="0" max="4" step="1" value="4" aria-label="Granica wiekowa do"></div></div></div>
-    <div class="f-suwak" id="f-ocena"><span class="f-et">Ocena <b id="ocena-txt"></b></span>
-      <button type="button" class="f-tog" data-tog="bezOceny" aria-pressed="true" title="Seriale bez oceny: pokaż lub ukryj"><i class="sw"></i>nieocenione</button>
-      <div class="dual-box"><div class="skala"></div><div class="dual"><i class="tor"></i><i class="zakres"></i><input type="range" min="0" max="10" step="0.5" value="0" aria-label="Ocena od"><input type="range" min="0" max="10" step="0.5" value="10" aria-label="Ocena do"></div></div></div>
+    <div class="f-suwak" id="f-wiek"><button type="button" class="f-tyt" aria-expanded="false" title="Granica wiekowa">Wiek<span class="f-wart">: <b id="wiek-txt"></b></span></button>
+      <div class="f-rozw"><button type="button" class="f-tog" data-tog="bezWieku" aria-pressed="true" title="Seriale bez oznaczenia wieku: pokaż lub ukryj"><i class="sw"></i>bez oznaczenia</button>
+      <div class="dual-box"><div class="skala"></div><div class="dual"><i class="tor"></i><i class="zakres"></i><input type="range" min="0" max="4" step="1" value="0" aria-label="Granica wiekowa od"><input type="range" min="0" max="4" step="1" value="4" aria-label="Granica wiekowa do"></div></div></div></div>
+    <div class="f-suwak" id="f-ocena"><button type="button" class="f-tyt" aria-expanded="false">Ocena<span class="f-wart">: <b id="ocena-txt"></b></span></button>
+      <div class="f-rozw"><button type="button" class="f-tog" data-tog="bezOceny" aria-pressed="true" title="Seriale bez oceny: pokaż lub ukryj"><i class="sw"></i>nieocenione</button>
+      <div class="dual-box"><div class="skala"></div><div class="dual"><i class="tor"></i><i class="zakres"></i><input type="range" min="0" max="10" step="0.5" value="0" aria-label="Ocena od"><input type="range" min="0" max="10" step="0.5" value="10" aria-label="Ocena do"></div></div></div></div>
     </div>
     <div class="row">
       <span class="chip" role="button" tabindex="0" aria-pressed="false" data-f="plAudio">Polskie audio</span>
@@ -700,7 +710,7 @@ document.querySelectorAll("#filters .f-seg:not(.dl-jedn)").forEach(seg => seg.on
 // suwaki z dwoma uchwytami
 // pozycja środka uchwytu (18 px): od 9 px do szerokości − 9 px
 const naSuwaku = f => `calc(9px + (100% - 18px) * ${f})`;
-function suwak(pole, klucz, opis, podpis, etykieta = pole.querySelector(".f-et b")){
+function suwak(pole, klucz, opis, podpis, etykieta = pole.querySelector(".f-tyt b")){
   const [a, b] = pole.querySelectorAll("input"), max = +a.max, krok = +a.step;
   let skala = "";
   for (let v = 0; v <= max + 1e-9; v += krok) {
@@ -723,9 +733,10 @@ function suwak(pole, klucz, opis, podpis, etykieta = pole.querySelector(".f-et b
   return pokaz;
 }
 const wiekTxt = i => PROGI_WIEKU[i] ? PROGI_WIEKU[i] + "+" : "bez ograniczeń";
-const pokazWiek = suwak($("#f-wiek"), "wiek", (lo, hi) => lo === 0 && hi === 4 ? (F.bezWieku ? "wszystkie" : "wszystkie z oznaczeniem") : lo === hi ? wiekTxt(lo) : `${wiekTxt(lo)} – ${wiekTxt(hi)}`,
-  v => v === 0 ? "bez ogr." : PROGI_WIEKU[v] + "+");
-const pokazOcene = suwak($("#f-ocena"), "ocena", (lo, hi) => lo === 0 && hi === 10 ? (F.bezOceny ? "wszystkie" : "wszystkie oceniane") : `${String(lo).replace(".", ",")} – ${String(hi).replace(".", ",")}`,
+const pokazWiek = suwak($("#f-wiek"), "wiek", (lo, hi) => lo === 0 && hi === 4 ? (F.bezWieku ? "wszystkie" : "z oznaczeniem") : lo === hi ? wiekTxt(lo)
+  : lo === 0 ? `do ${wiekTxt(hi)}` : hi === 4 ? `od ${wiekTxt(lo)}` : `${wiekTxt(lo)}–${wiekTxt(hi)}`,
+  v => PROGI_WIEKU[v] + "+");
+const pokazOcene = suwak($("#f-ocena"), "ocena", (lo, hi) => lo === 0 && hi === 10 ? (F.bezOceny ? "wszystkie" : "oceniane") : `${String(lo).replace(".", ",")} – ${String(hi).replace(".", ",")}`,
   v => Number.isInteger(v) ? String(v) : null);   // połówki: krótsza kreska bez liczby
 // pola długości: puste = bez limitu
 const dlPole = (el, klucz) => el.oninput = () => {
@@ -748,8 +759,30 @@ document.querySelectorAll("#filters .f-tog").forEach(t => t.onclick = () => {
 if (!D.s.some(s => s.a != null)) {   // dane wiekowe pojawią się po pierwszej aktualizacji z nowym skryptem
   $("#f-wiek").classList.add("off");
   $("#f-wiek").title = "Granice wiekowe pojawią się po najbliższej aktualizacji danych";
-  $("#f-wiek").querySelectorAll("input").forEach(i => i.disabled = true);
+  $("#f-wiek").querySelectorAll("input, button").forEach(i => i.disabled = true);
 }
+// ---- rozwijanie suwaków: rozwinięty może być tylko jeden ----
+const SUWAK_MARGINES = 24;   // kliknięcie tuż obok suwaka (chybiony uchwyt) go nie zwija
+function zwinSuwaki(oprocz){
+  document.querySelectorAll("#filters .f-suwak.otw").forEach(p => {
+    if (p === oprocz) return;
+    p.classList.remove("otw"); p.querySelector(".f-tyt").setAttribute("aria-expanded", "false");
+  });
+}
+document.querySelectorAll("#filters .f-suwak").forEach(p => p.querySelector(".f-tyt").onclick = () => {
+  const otw = !p.classList.contains("otw");
+  zwinSuwaki(p); gatOtworz(false);
+  p.classList.toggle("otw", otw); p.querySelector(".f-tyt").setAttribute("aria-expanded", otw);
+});
+document.addEventListener("click", e => {
+  const p = document.querySelector("#filters .f-suwak.otw");
+  if (!p || p.contains(e.target)) return;
+  const inny = e.target.closest("button, a, input, select, label, .chip, [role=button]");
+  const r = p.getBoundingClientRect(), m = SUWAK_MARGINES;
+  const daleko = e.clientX < r.left - m || e.clientX > r.right + m || e.clientY < r.top - m || e.clientY > r.bottom + m;
+  if (inny || daleko) zwinSuwaki();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") zwinSuwaki(); });
 $("#sort").onchange = e => { F.sort = e.target.value; render(); };
 
 let filterMenuManuallyOpened = false;
@@ -818,6 +851,8 @@ function render(){
   $("#count").textContent = `${lista.length.toLocaleString("pl-PL")} ${odm(lista.length, gem ? "propozycja" : "wynik", gem ? "propozycje" : "wyniki", gem ? "propozycji" : "wyników")}`;
   $("#gat-n").textContent = F.gat.size ? `(${F.gat.size})` : "";
   $("#gat-btn").classList.toggle("on", F.gat.size > 0);
+  $("#f-wiek .f-tyt").classList.toggle("on", !wiekWszystkie() || !F.bezWieku);
+  $("#f-ocena .f-tyt").classList.toggle("on", !ocenaWszystkie() || !F.bezOceny);
   const activeFilters = (F.q ? 1 : 0) + (F.gat.size ? 1 : 0) + (F.rodzaj ? 1 : 0) + (F.status ? 1 : 0) +
     (wiekWszystkie() ? 0 : 1) + (ocenaWszystkie() ? 0 : 1) + (F.bezWieku ? 0 : 1) + (F.bezOceny ? 0 : 1) + (dlWszystkie() ? 0 : 1) + (F.sort !== "pop" ? 1 : 0) +
     F.svc.size + (F.plAudio ? 1 : 0) + (F.plSubs ? 1 : 0) + (F.uhd ? 1 : 0) +
